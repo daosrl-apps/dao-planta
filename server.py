@@ -6,6 +6,7 @@ from flask import Flask, request, jsonify, send_from_directory, session, redirec
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASE_DIR)
 app.secret_key = 'dao_planta_secret_key_prod_2026'
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50 MB max upload size
 
 PORT = 8080
 DATA_FILE = os.path.join(BASE_DIR, "Datos.json")
@@ -99,14 +100,24 @@ def get_default_demo_data():
         "productos_calidad": [
             {
                 "id": 1,
+                "client": "GENERAL",
                 "name": "Eje Motor Principal 25mm",
-                "specification": "Medir longitud total (120mm +/- 0.5mm) y verificar ausencia de rebabas.",
+                "specification": "Medir longitud total (120mm +/- 0.5mm) | Verificar ausencia de rebabas.",
+                "specifications": [
+                    "Medir longitud total (120mm +/- 0.5mm)",
+                    "Verificar ausencia de rebabas"
+                ],
                 "image": ""
             },
             {
                 "id": 2,
+                "client": "GENERAL",
                 "name": "Soporte Chasis Lateral",
-                "specification": "Controlar espesor de chapa y cordón de soldadura continuo.",
+                "specification": "Controlar espesor de chapa | Verificar cordón de soldadura continuo.",
+                "specifications": [
+                    "Controlar espesor de chapa",
+                    "Verificar cordón de soldadura continuo"
+                ],
                 "image": ""
             }
         ]
@@ -416,9 +427,13 @@ def upload_file():
         if file.filename == '':
             return jsonify({"error": "Nombre de archivo vacío"}), 400
             
-        ext = os.path.splitext(file.filename)[1]
-        if ext.lower() not in [".jpg", ".jpeg", ".png", ".webp", ".gif"]:
-            return jsonify({"error": "Formato de archivo no soportado (solo imágenes)"}), 400
+        ext = os.path.splitext(file.filename)[1].lower()
+        allowed_exts = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf", ".bmp", ".svg"]
+        if ext not in allowed_exts:
+            return jsonify({"error": "Formato de archivo no soportado (permitidos: imágenes JPG, PNG, WEBP y archivos PDF)"}), 400
+            
+        if not os.path.exists(UPLOAD_FOLDER):
+            os.makedirs(UPLOAD_FOLDER, exist_ok=True)
             
         # Save file with unique name to prevent collisions
         filename = f"{uuid.uuid4().hex}{ext}"
@@ -426,7 +441,7 @@ def upload_file():
         file.save(filepath)
         
         # Return path relative to server root
-        return jsonify({"url": f"/uploads/{filename}"})
+        return jsonify({"url": f"/uploads/{filename}", "filename": file.filename, "ext": ext})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
@@ -533,42 +548,59 @@ def delete_audit_task(task_id):
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-# 9. QUALITY PRODUCTS MANAGEMENT (CRUD WITH BLUEPRINTS/IMAGES)
+# 9. QUALITY PRODUCTS MANAGEMENT (CRUD WITH BLUEPRINTS/IMAGES/PDF & MULTIPLE SPECIFICATIONS)
+def normalize_calidad_producto(p):
+    specs = p.get("specifications")
+    if not isinstance(specs, list) or len(specs) == 0:
+        raw_spec = (p.get("specification") or "").strip()
+        specs = [s.strip() for s in raw_spec.split("|") if s.strip()] if raw_spec else []
+    specs = [str(s).strip() for s in specs if str(s).strip()]
+    return {
+        "id": p.get("id"),
+        "client": (p.get("client") or "").strip(),
+        "name": (p.get("name") or "").strip(),
+        "specifications": specs,
+        "specification": " | ".join(specs) if specs else (p.get("specification") or "").strip(),
+        "image": (p.get("image") or "").strip()
+    }
+
 @app.route('/api/calidad-productos', methods=['GET', 'POST'])
 def manage_calidad_productos():
     data = load_data()
     if request.method == 'GET':
-        return jsonify(data.get("productos_calidad", []))
+        prods = [normalize_calidad_producto(p) for p in data.get("productos_calidad", [])]
+        return jsonify(prods)
     elif request.method == 'POST':
         try:
             prod = request.json
             if not prod or not prod.get('name'):
                 return jsonify({"error": "Nombre del producto requerido"}), 400
                 
+            norm_prod = normalize_calidad_producto(prod)
             p_id = prod.get('id')
             prods = data.get("productos_calidad", [])
             
-            if p_id is not None:
+            if p_id is not None and str(p_id).strip() != "":
                 # Update
                 p_id = int(p_id)
                 for index, p in enumerate(prods):
                     if p.get("id") == p_id:
-                        prod["id"] = p_id
-                        prods[index] = prod
+                        norm_prod["id"] = p_id
+                        prods[index] = norm_prod
                         data["productos_calidad"] = prods
                         save_data(data)
-                        return jsonify({"success": True, "id": p_id})
+                        return jsonify({"success": True, "id": p_id, "product": norm_prod})
                 return jsonify({"error": "Producto no encontrado"}), 404
             else:
                 # Create: auto-increment ID
                 next_id = 1
                 if prods:
                     next_id = max((p.get("id", 0) for p in prods), default=0) + 1
-                prod["id"] = next_id
-                prods.append(prod)
+                norm_prod["id"] = next_id
+                prods.append(norm_prod)
                 data["productos_calidad"] = prods
                 save_data(data)
-                return jsonify({"success": True, "id": next_id})
+                return jsonify({"success": True, "id": next_id, "product": norm_prod})
         except Exception as e:
             return jsonify({"error": str(e)}), 500
 

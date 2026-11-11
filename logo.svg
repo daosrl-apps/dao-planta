@@ -113,5 +113,5 @@
 		c0.2,0.2,0.4,0.4,0.8,0.5c0.4,0.1,0.8,0.2,1.4,0.2L117.6,91.8z"/>
 </g>
 <rect x="5" y="98" width="135" height="28" rx="8" ry="8" style="fill:#1627b1;stroke:#F1C103;stroke-width:1.5;" />
-<text x="72.5" y="116.5" font-family="'Outfit', 'Segoe UI', sans-serif" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">MANTENIMIENTO</text>
+<text x="72.5" y="117" font-family="'Outfit', 'Segoe UI', sans-serif" font-size="13" font-weight="800" letter-spacing="1.5" fill="#FFFFFF" text-anchor="middle">PLANTA</text>
 </svg>

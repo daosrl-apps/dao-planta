@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="DAO PLANTA">
-  <link rel="apple-touch-icon" href="logo.svg">
+  <link rel="apple-touch-icon" href="logo.svg?v=14">
   <meta name="theme-color" content="#F1C103">
 
   <!-- Google Fonts & Icons -->
@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 
@@ -31,7 +31,7 @@
   <!-- PWA Install Banner -->
   <div id="pwa-install-banner" class="pwa-banner hidden">
     <div class="pwa-banner-content">
-      <img src="logo.svg" alt="DAO Logo" class="pwa-banner-logo">
+      <img src="logo.svg?v=14" alt="DAO Logo" class="pwa-banner-logo">
       <div>
         <h4>Instalar DAO PLANTA</h4>
         <p>Añade la app a tu pantalla de inicio para usarla a pantalla completa</p>
@@ -50,7 +50,7 @@
     <div id="screen-login" class="screen active">
       <div class="login-card">
         <div class="login-header">
-          <img src="logo.svg" alt="DAO SRL" class="login-logo">
+          <img src="logo.svg?v=14" alt="DAO SRL" class="login-logo">
           <h1>DAO PLANTA</h1>
           <p>Ingrese sus credenciales de acceso</p>
         </div>
@@ -88,7 +88,7 @@
           <button id="sidebar-toggle" class="header-icon-btn" aria-label="Toggle Navigation">
             <svg class="icon" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
           </button>
-          <img src="logo.svg" alt="DAO SRL" class="header-logo">
+          <img src="logo.svg?v=14" alt="DAO SRL" class="header-logo">
           <span class="header-title">DAO <span class="highlight">PLANTA</span></span>
         </div>
         <div class="header-right">
@@ -161,9 +161,15 @@
               </button>
               <ul class="sidebar-submenu" id="submenu-calidad">
                 <li class="module-calidad">
+                  <a href="#" class="nav-item" data-screen="screen-alta-producto-calidad">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    <span>Alta de Producto</span>
+                  </a>
+                </li>
+                <li class="module-calidad">
                   <a href="#" class="nav-item" data-screen="screen-registro-control-calidad">
-                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
-                    <span>Registro de Control</span>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                    <span>Registrar Control</span>
                   </a>
                 </li>
                 <li class="module-calidad">
@@ -387,9 +393,13 @@
           </div>
 
           <div class="menu-grid">
+            <div class="menu-card" onclick="showScreen('screen-alta-producto-calidad')">
+              <h3>Alta de Producto</h3>
+              <p>Dar de alta nuevos productos o traer un producto existente para modificar sus cotas, especificaciones, fotos o planos PDF.</p>
+            </div>
             <div class="menu-card" onclick="showScreen('screen-registro-control-calidad')">
-              <h3>Registro de Control</h3>
-              <p>Realizar control dimensional o de atributos en piezas y productos usando IA.</p>
+              <h3>Registrar Control</h3>
+              <p>Filtrar por cliente y producto para realizar el control de calidad de todas sus especificaciones configuradas.</p>
             </div>
             <div class="menu-card" id="menu-card-historial-calidad">
               <h3>Historial Calidad</h3>
@@ -1029,101 +1039,236 @@
           </div>
         </section>
 
-        <!-- SCREEN: REGISTRO DE CONTROL DE CALIDAD -->
+        <!-- SCREEN: ALTA Y MODIFICACION DE PRODUCTO DE CALIDAD -->
+        <section id="screen-alta-producto-calidad" class="content-screen">
+          <div class="screen-header" style="flex-direction: column; align-items: flex-start; gap: 10px;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu-calidad')">
+              ← Volver a Calidad
+            </button>
+            <div>
+              <h2 id="alta-calidad-screen-title">Alta y Modificación de Producto (Calidad)</h2>
+              <p>Cargue un producto nuevo con sus cotas/especificaciones y plano/foto/PDF, o traiga un producto existente para modificarlo</p>
+            </div>
+          </div>
+
+          <div class="grid grid-2" style="margin-top: 15px; align-items: start;">
+            <!-- Formulario de Alta / Modificación -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <h3 id="alta-calidad-form-title">➕ Nuevo Producto</h3>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-alta-calidad-nuevo">
+                  ➕ Limpiar / Crear Nuevo
+                </button>
+              </div>
+
+              <!-- Traer producto existente -->
+              <div style="background: rgba(241, 193, 3, 0.05); border: 1px solid var(--panel-border); border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+                <label style="color: var(--primary-color); font-weight: 600; font-size: 13px; display: block; margin-bottom: 8px;">
+                  🔍 ¿Desea modificar un producto ya cargado? Tráigalo desde aquí:
+                </label>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                  <select id="alta-calidad-filtro-cliente" class="form-control" style="padding: 8px 10px; font-size: 13px;">
+                    <option value="">-- Todos los clientes --</option>
+                  </select>
+                  <input type="text" id="alta-calidad-buscar" class="form-control" placeholder="Buscar producto..." style="padding: 8px 10px; font-size: 13px;">
+                </div>
+                <select id="alta-calidad-traer-select" class="form-control" style="padding: 8px 10px; font-size: 13.5px; font-weight: 500;">
+                  <option value="">➕ Crear Nuevo Producto (o seleccione uno para modificar)...</option>
+                </select>
+              </div>
+
+              <form id="alta-calidad-form">
+                <input type="hidden" id="alta-calidad-id" value="">
+
+                <div class="form-group">
+                  <label for="alta-calidad-cliente">Cliente *</label>
+                  <input type="text" id="alta-calidad-cliente" list="calidad-clientes-datalist" class="form-control" required placeholder="Ej. AXEL, ESCORIAL, USMAN...">
+                  <datalist id="calidad-clientes-datalist"></datalist>
+                </div>
+
+                <div class="form-group">
+                  <label for="alta-calidad-nombre">Nombre del Producto / Pieza *</label>
+                  <input type="text" id="alta-calidad-nombre" class="form-control" required placeholder="Ej. Frente de Horno, Soporte Motor Trasero...">
+                </div>
+
+                <!-- Especificaciones múltiples -->
+                <div class="form-group" style="margin-top: 15px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 6px;">
+                    <label style="margin: 0;">Especificaciones / Cotas a Controlar *</label>
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-add-calidad-spec" style="padding: 5px 10px; font-size: 12px;">
+                      ➕ Agregar Especificación / Cota
+                    </button>
+                  </div>
+                  <small class="text-muted" style="display: block; margin-bottom: 8px; font-size: 12px;">
+                    Puede cargar todas las cotas o controles visuales que necesite para este producto.
+                  </small>
+                  <div id="alta-calidad-specs-container" style="display: flex; flex-direction: column; gap: 8px;">
+                    <!-- Filas dinámicas de especificaciones -->
+                  </div>
+                </div>
+
+                <!-- Plano / Foto / PDF de referencia -->
+                <div class="form-group" style="margin-top: 18px;">
+                  <label>Plano, Foto o PDF de Referencia</label>
+                  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 4px;">
+                    <input type="file" id="alta-calidad-file-input" accept="image/*,.pdf,application/pdf" class="hidden-input">
+                    <button type="button" class="btn btn-secondary btn-sm" id="btn-alta-calidad-upload" style="display: inline-flex; align-items: center; gap: 6px;">
+                      📐 Subir Plano, Foto o PDF
+                    </button>
+                    <button type="button" class="btn btn-danger btn-sm hidden" id="btn-alta-calidad-clear-file" style="padding: 6px 10px; font-size: 12px;">
+                      🗑️ Quitar archivo
+                    </button>
+                  </div>
+
+                  <!-- Vista previa de imagen o PDF -->
+                  <div id="alta-calidad-file-preview" class="hidden" style="margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.03); border: 1px solid var(--panel-border); border-radius: 8px;">
+                    <div id="alta-calidad-img-wrapper" class="hidden" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                      <img id="alta-calidad-preview-img" src="" alt="Vista previa del plano" style="max-width: 160px; max-height: 120px; object-fit: contain; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: #000; cursor: pointer;">
+                      <div>
+                        <span style="font-size: 12.5px; color: var(--text-main); display: block; font-weight: 600;">Imagen / Plano cargado</span>
+                        <a id="alta-calidad-img-link" href="#" target="_blank" style="font-size: 12px; color: var(--primary-color); text-decoration: underline;">🔍 Abrir en tamaño completo ↗</a>
+                      </div>
+                    </div>
+                    <div id="alta-calidad-pdf-wrapper" class="hidden" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+                      <div style="display: flex; align-items: center; gap: 10px;">
+                        <span style="font-size: 26px;">📄</span>
+                        <div>
+                          <strong style="font-size: 13px; color: var(--text-main); display: block;">Documento PDF cargado</strong>
+                          <span id="alta-calidad-pdf-name" style="font-size: 12px; color: var(--text-muted);">Plano PDF</span>
+                        </div>
+                      </div>
+                      <a id="alta-calidad-pdf-link" href="#" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 12px;">
+                        📄 Ver / Abrir PDF ↗
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; padding-top: 15px; border-top: 1px solid var(--panel-border);">
+                  <button type="submit" class="btn btn-primary" id="btn-alta-calidad-submit" style="flex: 1; font-weight: bold;">
+                    💾 Guardar Producto
+                  </button>
+                  <button type="button" class="btn btn-danger hidden" id="btn-alta-calidad-delete">
+                    🗑️ Eliminar Producto
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Listado de Productos dados de alta -->
+            <div class="card">
+              <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                <h3>Catálogo de Productos</h3>
+                <span id="alta-calidad-count-badge" class="badge" style="background: var(--primary-color); color: #000; font-weight: bold;">0 productos</span>
+              </div>
+              <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">
+                Haga clic en <strong>"✏️ Modificar"</strong> sobre cualquier producto para traer sus datos, agregar o cambiar cotas, o actualizar su plano.
+              </p>
+              <div class="table-container" style="max-height: 540px; overflow-y: auto;">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>Cliente</th>
+                      <th>Producto</th>
+                      <th>Cotas / Especificaciones</th>
+                      <th>Plano</th>
+                      <th style="text-align: right;">Acción</th>
+                    </tr>
+                  </thead>
+                  <tbody id="alta-calidad-list-tbody">
+                    <!-- Dinámico -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SCREEN: REGISTRAR CONTROL DE CALIDAD -->
         <section id="screen-registro-control-calidad" class="content-screen">
           <div class="screen-header" style="flex-direction: column; align-items: flex-start; gap: 10px;">
             <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu-calidad')">
               ← Volver a Calidad
             </button>
             <div>
-              <h2>Registro de Control de Calidad</h2>
-              <p>Registre controles de piezas y especificaciones de calidad</p>
+              <h2>Registrar Control de Calidad</h2>
+              <p>Filtre por cliente y producto para registrar las mediciones y verificaciones de calidad</p>
             </div>
           </div>
 
-          <!-- Card 1: Formulario Inicial -->
-          <div class="card" id="calidad-start-card" style="max-width: 600px; margin-top: 15px;">
-            <form id="calidad-start-form">
-              <div class="form-group">
-                <label for="calidad-producto-select">Seleccionar Producto / Pieza del Catálogo</label>
-                <select id="calidad-producto-select" class="form-control" style="margin-bottom: 15px; font-weight: 500;">
-                  <option value="__new__">➕ Crear / Cargar Nuevo Producto...</option>
+          <!-- Card 1: Filtro y Selección de Producto -->
+          <div class="card" id="calidad-start-card" style="max-width: 720px; margin-top: 15px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,0.06);">
+              <h3 style="margin: 0; font-size: 17px;">1. Seleccionar Producto a Controlar</h3>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('screen-alta-producto-calidad')" style="font-size: 12px;">
+                ➕ Ir a Alta / Modificación de Producto
+              </button>
+            </div>
+
+            <div class="form-grid" style="margin-bottom: 10px;">
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="calidad-filtro-cliente">Filtrar por Cliente</label>
+                <select id="calidad-filtro-cliente" class="form-control">
+                  <option value="">-- Todos los clientes --</option>
                 </select>
               </div>
-
-              <div class="form-group">
-                <label for="calidad-producto">Nombre del Producto / Pieza *</label>
-                <input type="text" id="calidad-producto" class="form-control" required placeholder="Ej. Soporte Motor Trasero, Eje de Transmisión...">
+              <div class="form-group" style="margin-bottom: 8px;">
+                <label for="calidad-filtro-producto">Buscar por Producto / Pieza</label>
+                <input type="text" id="calidad-filtro-producto" class="form-control" placeholder="Escriba nombre o código de pieza...">
               </div>
-              <div class="form-group">
-                <label for="calidad-requerimiento">Requerimiento o Especificación *</label>
-                <textarea id="calidad-requerimiento" class="form-control" required rows="3" placeholder="Ej. Medir diámetro de la pieza (debe ser 15.5mm), o Controlar que no tenga rayas ni poros..."></textarea>
-              </div>
+            </div>
 
-              <!-- Foto / Plano de referencia del producto -->
-              <div class="form-group" id="calidad-product-blueprint-group" style="margin-top: 15px;">
-                <label>Plano o Foto de Referencia de la Especificación</label>
-                
-                <!-- Preview if existing product has an image -->
-                <div id="calidad-active-blueprint-display" class="hidden" style="margin-bottom: 12px; padding: 10px; background: rgba(255,255,255,0.02); border-radius: 6px; border: 1px solid var(--panel-border);">
-                  <div style="display: flex; gap: 15px; align-items: center;">
-                    <img id="calidad-active-blueprint-img" src="" alt="Plano de referencia" style="max-width: 120px; max-height: 90px; object-fit: contain; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1); background: #000; cursor: pointer;">
-                    <div>
-                      <span style="font-size: 12px; color: var(--text-muted); display: block;">Plano / Imagen cargada para este producto.</span>
-                      <button type="button" class="btn btn-secondary btn-sm" id="btn-change-product-blueprint" style="margin-top: 6px; font-size: 11px; padding: 3px 8px;">Cambiar Plano</button>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Upload field for new or editing product -->
-                <div id="calidad-new-blueprint-uploader" style="display: flex; gap: 10px; align-items: center;">
-                  <input type="file" id="calidad-product-photo-input" accept="image/*" class="hidden">
-                  <button type="button" class="btn btn-secondary btn-sm" id="btn-upload-product-blueprint" style="display: flex; align-items: center; gap: 5px;">
-                    📐 Subir Foto o Plano de Especificación
-                  </button>
-                  <div id="calidad-new-blueprint-preview" class="hidden" style="position: relative; display: inline-block;">
-                    <img src="" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
-                    <button type="button" id="btn-clear-product-blueprint" style="position: absolute; top: -5px; right: -5px; background: var(--danger); border: none; border-radius: 50%; width: 16px; height: 16px; color: white; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;">&times;</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="form-group" id="calidad-save-checkbox-group" style="margin-top: 15px;">
-                <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                  <input type="checkbox" id="calidad-guardar-producto" checked style="width: 16px; height: 16px; margin: 0;"> 💾 Guardar este producto y especificación en el catálogo
-                </label>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-block" style="font-weight: bold; margin-top: 15px;">
-                🚀 Iniciar Control de Calidad
-              </button>
-            </form>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label for="calidad-producto-select">Producto Seleccionado *</label>
+              <select id="calidad-producto-select" class="form-control" style="font-weight: 600;">
+                <option value="">-- Seleccione un producto del listado --</option>
+              </select>
+            </div>
           </div>
 
-          <!-- Card 2: Ejecución del Control (Hidden by default) -->
-          <div class="card hidden" id="calidad-execution-card" style="max-width: 600px; margin-top: 15px;">
-            <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 15px; margin-bottom: 20px;">
-              <h3 id="calidad-active-product" style="color: var(--primary-color); margin-bottom: 5px;">Producto</h3>
-              <p id="calidad-active-requirement" style="color: var(--text-main); font-style: italic;">Especificación</p>
+          <!-- Card 2: Ejecución del Control (Visible al elegir un producto) -->
+          <div class="card hidden" id="calidad-execution-card" style="max-width: 720px; margin-top: 15px;">
+            <div style="border-bottom: 1px solid var(--panel-border); padding-bottom: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px;">
+              <div>
+                <span id="calidad-active-client-badge" class="badge" style="background: rgba(241, 193, 3, 0.15); color: var(--primary-color); font-size: 12px; margin-bottom: 6px; display: inline-block;">Cliente</span>
+                <h3 id="calidad-active-product" style="color: var(--text-main); margin-bottom: 4px; font-size: 20px;">Producto</h3>
+                <p id="calidad-active-requirement" style="color: var(--text-muted); font-size: 13px; margin: 0;">Complete cada especificación detallada a continuación</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-calidad-edit-current-product" style="font-size: 12px;">
+                ✏️ Modificar Cotas / Plano
+              </button>
+            </div>
+
+            <!-- Plano / Foto / PDF de referencia del producto -->
+            <div id="calidad-active-blueprint-display" class="hidden" style="margin-bottom: 20px; padding: 14px; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid var(--panel-border);">
+              <label style="font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--primary-color); font-weight: 700; display: block; margin-bottom: 8px;">
+                📐 Plano / Especificación de Referencia
+              </label>
+              <div id="calidad-active-blueprint-img-box" class="hidden" style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                <img id="calidad-active-blueprint-img" src="" alt="Plano de referencia" style="max-width: 220px; max-height: 150px; object-fit: contain; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); background: #000; cursor: pointer;" onclick="window.open(this.src, '_blank')">
+                <div>
+                  <span style="font-size: 13px; color: var(--text-main); display: block; margin-bottom: 6px;">Haga clic en la imagen para ampliarla.</span>
+                  <a id="calidad-active-blueprint-link" href="#" target="_blank" class="btn btn-secondary btn-sm" style="font-size: 12px;">🔍 Ver Plano en Pantalla Completa ↗</a>
+                </div>
+              </div>
+              <div id="calidad-active-blueprint-pdf-box" class="hidden" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <span style="font-size: 28px;">📄</span>
+                  <div>
+                    <strong style="font-size: 13.5px; color: var(--text-main); display: block;">Plano / Especificación en PDF</strong>
+                    <span style="font-size: 12px; color: var(--text-muted);">Abra el documento para verificar las cotas del producto</span>
+                  </div>
+                </div>
+                <a id="calidad-active-blueprint-pdf-link" href="#" target="_blank" class="btn btn-primary btn-sm" style="font-size: 12.5px; font-weight: 700;">
+                  📄 Abrir Plano PDF ↗
+                </a>
+              </div>
             </div>
 
             <form id="calidad-execution-form">
-              <!-- Suggestion box -->
-              <div class="dynamic-input-wrapper" style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.02); border-radius: var(--border-radius); border: 1px solid var(--panel-border);">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
-                  <div class="ai-suggestion-tag" style="background: rgba(241, 193, 3, 0.1); color: var(--primary-color); font-weight: bold; font-size: 13px; display: flex; align-items: center; gap: 5px; padding: 4px 8px; border-radius: 4px;">
-                    💡 IA Sugiere: <span id="calidad-ai-suggestion-label">Cargando...</span>
-                  </div>
-                  
-                  <div class="input-type-override" style="display:flex; gap:5px;">
-                    <button type="button" class="btn-icon btn-override-type-calidad" data-type="boolean" title="Forzar OK / NO OK">👍</button>
-                    <button type="button" class="btn-icon btn-override-type-calidad" data-type="numeric" title="Forzar Numérico">🔢</button>
-                    <button type="button" class="btn-icon btn-override-type-calidad" data-type="text" title="Forzar Observación">📝</button>
-                  </div>
-                </div>
-
-                <!-- Holder of dynamic inputs -->
-                <div class="task-input-holder" id="calidad-input-holder" style="min-height: 50px;"></div>
+              <!-- Contenedor dinámico de controles por cada especificación -->
+              <div id="calidad-specs-controls-container" style="display: flex; flex-direction: column; gap: 14px; margin-bottom: 20px;">
+                <!-- Se genera un bloque de medición por cada especificación del producto -->
               </div>
 
               <!-- General details -->
@@ -1134,11 +1279,11 @@
 
               <!-- Photo attachment -->
               <div class="form-group" style="margin-top: 20px; margin-bottom: 25px;">
-                <label>Evidencia Fotográfica (Opcional)</label>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                  <input type="file" id="calidad-photo-input" accept="image/*" class="hidden">
+                <label>Evidencia Fotográfica del Control (Opcional)</label>
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                  <input type="file" id="calidad-photo-input" accept="image/*,.pdf,application/pdf" class="hidden-input">
                   <button type="button" class="btn btn-secondary btn-sm" id="btn-calidad-upload-photo" style="display: flex; align-items: center; gap: 5px;">
-                    📷 Subir Foto
+                    📷 Subir Foto de Evidencia
                   </button>
                   <div id="calidad-photo-preview" class="hidden" style="position: relative; display: inline-block;">
                     <img src="" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid rgba(255,255,255,0.1);">
@@ -1148,8 +1293,8 @@
               </div>
 
               <div style="display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--panel-border); padding-top: 15px;">
-                <button type="button" class="btn btn-secondary" id="btn-calidad-cancel">Cancelar</button>
-                <button type="submit" class="btn btn-primary" style="font-weight: bold;">Registrar Control de Calidad</button>
+                <button type="button" class="btn btn-secondary" id="btn-calidad-cancel">Limpiar Selección</button>
+                <button type="submit" class="btn btn-primary" style="font-weight: bold;">✅ Registrar Control de Calidad</button>
               </div>
             </form>
           </div>
@@ -1331,6 +1476,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=13"></script>
+  <script src="app.js?v=14"></script>
 </body>
 </html>

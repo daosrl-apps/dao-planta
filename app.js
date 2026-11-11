@@ -337,13 +337,15 @@ function showScreen(screenId) {
     targetEl.classList.add('active');
   }
 
-  // Toggle embedded-active class on main content container
+  // Toggle embedded-active class on main content container and body (for mobile header collapse)
   const mainContent = document.querySelector('.app-content');
   if (mainContent) {
     if (screenId === 'screen-produccion-view') {
       mainContent.classList.add('embedded-active');
+      document.body.classList.add('produccion-embedded-active');
     } else {
       mainContent.classList.remove('embedded-active');
+      document.body.classList.remove('produccion-embedded-active');
     }
   }
 
@@ -408,6 +410,8 @@ function showScreen(screenId) {
     loadHistorialGeneralScreen();
   } else if (screenId === 'screen-menu-mantenimiento') {
     updateNavBadge();
+  } else if (screenId === 'screen-alta-producto-calidad') {
+    loadAltaProductoCalidadScreen();
   } else if (screenId === 'screen-registro-control-calidad') {
     resetCalidadScreen();
   } else if (screenId === 'screen-orden-limpieza') {
@@ -1983,21 +1987,313 @@ function setupCorrectiveMaintenance() {
 }
 
 // --- CALIDAD LOGIC ---
-let calidadSelectedType = 'boolean';
-let calidadActiveBlueprintUrl = '';
-let calidadNewBlueprintUrl = '';
+let altaCalidadFileUrl = '';
+let pendingEditCalidadProductId = null;
 
+function isPdfUrl(url) {
+  if (!url) return false;
+  return url.toLowerCase().split('?')[0].endsWith('.pdf');
+}
+
+function getNormalizedProductSpecs(p) {
+  if (!p) return [];
+  if (Array.isArray(p.specifications) && p.specifications.length > 0) {
+    return p.specifications.map(s => String(s).trim()).filter(Boolean);
+  }
+  const specStr = (p.specification || '').trim();
+  if (!specStr) return [];
+  return specStr.split('|').map(s => s.trim()).filter(Boolean);
+}
+
+function getUniqueCalidadClients(productos) {
+  const set = new Set();
+  (productos || []).forEach(p => {
+    const c = (p.client || 'GENERAL').trim();
+    if (c) set.add(c);
+  });
+  return Array.from(set).sort((a, b) => a.localeCompare(b));
+}
+
+function renderAltaCalidadFilePreview(url) {
+  const previewBox = document.getElementById('alta-calidad-file-preview');
+  const imgWrapper = document.getElementById('alta-calidad-img-wrapper');
+  const pdfWrapper = document.getElementById('alta-calidad-pdf-wrapper');
+  const previewImg = document.getElementById('alta-calidad-preview-img');
+  const imgLink = document.getElementById('alta-calidad-img-link');
+  const pdfLink = document.getElementById('alta-calidad-pdf-link');
+  const pdfName = document.getElementById('alta-calidad-pdf-name');
+  const btnClear = document.getElementById('btn-alta-calidad-clear-file');
+  const btnUpload = document.getElementById('btn-alta-calidad-upload');
+
+  if (!previewBox) return;
+
+  if (!url) {
+    previewBox.classList.add('hidden');
+    if (imgWrapper) imgWrapper.classList.add('hidden');
+    if (pdfWrapper) pdfWrapper.classList.add('hidden');
+    if (btnClear) btnClear.classList.add('hidden');
+    if (btnUpload) btnUpload.textContent = '📐 Subir Plano, Foto o PDF';
+    return;
+  }
+
+  previewBox.classList.remove('hidden');
+  if (btnClear) btnClear.classList.remove('hidden');
+  if (btnUpload) btnUpload.textContent = '📐 Cambiar Plano / Foto / PDF';
+
+  if (isPdfUrl(url)) {
+    if (imgWrapper) imgWrapper.classList.add('hidden');
+    if (pdfWrapper) pdfWrapper.classList.remove('hidden');
+    if (pdfLink) pdfLink.href = url;
+    if (pdfName) {
+      const parts = url.split('/');
+      pdfName.textContent = parts[parts.length - 1] || 'Plano PDF';
+    }
+  } else {
+    if (pdfWrapper) pdfWrapper.classList.add('hidden');
+    if (imgWrapper) imgWrapper.classList.remove('hidden');
+    if (previewImg) {
+      previewImg.src = url;
+      previewImg.onclick = () => window.open(url, '_blank');
+    }
+    if (imgLink) imgLink.href = url;
+  }
+}
+
+function addAltaCalidadSpecRow(initialValue = '') {
+  const container = document.getElementById('alta-calidad-specs-container');
+  if (!container) return;
+
+  const row = document.createElement('div');
+  row.className = 'calidad-spec-row';
+  row.style.cssText = 'display: flex; gap: 8px; align-items: center;';
+
+  const idx = container.querySelectorAll('.calidad-spec-row').length + 1;
+
+  row.innerHTML = `
+    <span class="spec-row-num" style="font-size: 12px; font-weight: 700; color: var(--primary-color); min-width: 24px;">#${idx}</span>
+    <input type="text" class="form-control alta-calidad-spec-input" value="${initialValue.replace(/"/g, '&quot;')}" placeholder="Ej. Medir ancho total (598 mm ± 1 mm) o Controlar pintura sin poros..." required style="flex: 1; padding: 9px 12px; font-size: 13.5px;">
+    <button type="button" class="btn btn-danger btn-sm btn-remove-spec-row" title="Quitar esta especificación" style="padding: 7px 10px;">&times;</button>
+  `;
+
+  row.querySelector('.btn-remove-spec-row').addEventListener('click', () => {
+    const allRows = container.querySelectorAll('.calidad-spec-row');
+    if (allRows.length <= 1) {
+      const input = row.querySelector('.alta-calidad-spec-input');
+      if (input) input.value = '';
+      return;
+    }
+    row.remove();
+    container.querySelectorAll('.calidad-spec-row').forEach((r, i) => {
+      const numEl = r.querySelector('.spec-row-num');
+      if (numEl) numEl.textContent = `#${i + 1}`;
+    });
+  });
+
+  container.appendChild(row);
+}
+
+function resetAltaCalidadForm() {
+  const idInput = document.getElementById('alta-calidad-id');
+  const clientInput = document.getElementById('alta-calidad-cliente');
+  const nameInput = document.getElementById('alta-calidad-nombre');
+  const specsContainer = document.getElementById('alta-calidad-specs-container');
+  const fileInput = document.getElementById('alta-calidad-file-input');
+  const formTitle = document.getElementById('alta-calidad-form-title');
+  const btnSubmit = document.getElementById('btn-alta-calidad-submit');
+  const btnDelete = document.getElementById('btn-alta-calidad-delete');
+  const btnNuevo = document.getElementById('btn-alta-calidad-nuevo');
+  const traerSelect = document.getElementById('alta-calidad-traer-select');
+
+  if (idInput) idInput.value = '';
+  if (clientInput) clientInput.value = '';
+  if (nameInput) nameInput.value = '';
+  if (fileInput) fileInput.value = '';
+  if (traerSelect) traerSelect.value = '';
+
+  altaCalidadFileUrl = '';
+  renderAltaCalidadFilePreview('');
+
+  if (specsContainer) {
+    specsContainer.innerHTML = '';
+    addAltaCalidadSpecRow('');
+  }
+
+  if (formTitle) formTitle.textContent = '➕ Nuevo Producto';
+  if (btnSubmit) btnSubmit.textContent = '💾 Guardar Producto';
+  if (btnDelete) btnDelete.classList.add('hidden');
+  if (btnNuevo) btnNuevo.classList.add('hidden');
+}
+
+function populateAltaCalidadFormWithProduct(prod) {
+  if (!prod) {
+    resetAltaCalidadForm();
+    return;
+  }
+
+  const idInput = document.getElementById('alta-calidad-id');
+  const clientInput = document.getElementById('alta-calidad-cliente');
+  const nameInput = document.getElementById('alta-calidad-nombre');
+  const specsContainer = document.getElementById('alta-calidad-specs-container');
+  const formTitle = document.getElementById('alta-calidad-form-title');
+  const btnSubmit = document.getElementById('btn-alta-calidad-submit');
+  const btnDelete = document.getElementById('btn-alta-calidad-delete');
+  const btnNuevo = document.getElementById('btn-alta-calidad-nuevo');
+  const traerSelect = document.getElementById('alta-calidad-traer-select');
+
+  if (idInput) idInput.value = prod.id;
+  if (clientInput) clientInput.value = prod.client || 'GENERAL';
+  if (nameInput) nameInput.value = prod.name || '';
+  if (traerSelect) traerSelect.value = String(prod.id);
+
+  const specs = getNormalizedProductSpecs(prod);
+  if (specsContainer) {
+    specsContainer.innerHTML = '';
+    if (specs.length > 0) {
+      specs.forEach(s => addAltaCalidadSpecRow(s));
+    } else {
+      addAltaCalidadSpecRow('');
+    }
+  }
+
+  altaCalidadFileUrl = prod.image || '';
+  renderAltaCalidadFilePreview(altaCalidadFileUrl);
+
+  if (formTitle) formTitle.textContent = `✏️ Modificando: ${prod.name}`;
+  if (btnSubmit) btnSubmit.textContent = '💾 Guardar Cambios';
+  if (btnDelete) btnDelete.classList.remove('hidden');
+  if (btnNuevo) btnNuevo.classList.remove('hidden');
+}
+
+function renderAltaCalidadCatalogList() {
+  const filterClientEl = document.getElementById('alta-calidad-filtro-cliente');
+  const searchEl = document.getElementById('alta-calidad-buscar');
+  const traerSelect = document.getElementById('alta-calidad-traer-select');
+  const tbody = document.getElementById('alta-calidad-list-tbody');
+  const countBadge = document.getElementById('alta-calidad-count-badge');
+  const currentEditId = document.getElementById('alta-calidad-id')?.value || '';
+
+  const clientFilter = (filterClientEl?.value || '').trim().toLowerCase();
+  const searchVal = (searchEl?.value || '').trim().toLowerCase();
+
+  const filtered = (state.calidadProductos || []).filter(p => {
+    const pClient = (p.client || 'GENERAL').trim();
+    const matchClient = !clientFilter || pClient.toLowerCase() === clientFilter;
+    const specsStr = getNormalizedProductSpecs(p).join(' ').toLowerCase();
+    const matchSearch = !searchVal ||
+      (p.name || '').toLowerCase().includes(searchVal) ||
+      pClient.toLowerCase().includes(searchVal) ||
+      specsStr.includes(searchVal);
+    return matchClient && matchSearch;
+  });
+
+  if (traerSelect) {
+    traerSelect.innerHTML = '<option value="">➕ Crear Nuevo Producto (o seleccione uno para modificar)...</option>';
+    filtered.forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      const clientLabel = (p.client && p.client !== 'GENERAL') ? `[${p.client}] ` : '';
+      opt.textContent = `${clientLabel}${p.name}`;
+      if (String(p.id) === String(currentEditId)) opt.selected = true;
+      traerSelect.appendChild(opt);
+    });
+  }
+
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} producto${filtered.length === 1 ? '' : 's'}`;
+  }
+
+  if (!tbody) return;
+  tbody.innerHTML = '';
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">No se encontraron productos con ese filtro.</td></tr>';
+    return;
+  }
+
+  filtered.forEach(p => {
+    const specs = getNormalizedProductSpecs(p);
+    const tr = document.createElement('tr');
+    const specsHtml = specs.map((s, idx) => `<div style="font-size: 12px; margin-bottom: 2px;"><strong>${idx + 1}.</strong> ${s}</div>`).join('');
+    let planoBadge = '<span style="color: var(--text-muted); font-size: 12px;">—</span>';
+    if (p.image) {
+      if (isPdfUrl(p.image)) {
+        planoBadge = `<a href="${p.image}" target="_blank" class="badge" style="background: rgba(239,68,68,0.15); color: #fca5a5; text-decoration: none;">📄 PDF ↗</a>`;
+      } else {
+        planoBadge = `<a href="${p.image}" target="_blank" class="badge" style="background: rgba(14,165,233,0.15); color: #38bdf8; text-decoration: none;">🖼️ Plano ↗</a>`;
+      }
+    }
+
+    tr.innerHTML = `
+      <td data-label="Cliente"><span class="badge" style="background: rgba(241,193,3,0.12); color: var(--primary-color); font-size: 11px;">${p.client || 'GENERAL'}</span></td>
+      <td data-label="Producto"><strong>${p.name}</strong></td>
+      <td data-label="Cotas / Especificaciones">${specsHtml || '<span class="text-muted">Sin especificaciones</span>'}</td>
+      <td data-label="Plano">${planoBadge}</td>
+      <td data-label="Acción" style="text-align: right; white-space: nowrap;">
+        <button type="button" class="btn btn-secondary btn-sm btn-traer-prod" style="padding: 5px 10px; font-size: 12px;">
+          ✏️ Modificar
+        </button>
+      </td>
+    `;
+
+    tr.querySelector('.btn-traer-prod').addEventListener('click', () => {
+      populateAltaCalidadFormWithProduct(p);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    tbody.appendChild(tr);
+  });
+}
+
+function loadAltaProductoCalidadScreen() {
+  API.getCalidadProductos().then(prods => {
+    state.calidadProductos = prods || [];
+
+    const clients = getUniqueCalidadClients(state.calidadProductos);
+    const datalist = document.getElementById('calidad-clientes-datalist');
+    if (datalist) {
+      datalist.innerHTML = clients.map(c => `<option value="${c}"></option>`).join('');
+    }
+
+    const filterClientEl = document.getElementById('alta-calidad-filtro-cliente');
+    if (filterClientEl) {
+      const prev = filterClientEl.value;
+      filterClientEl.innerHTML = '<option value="">-- Todos los clientes --</option>';
+      clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        filterClientEl.appendChild(opt);
+      });
+      if (clients.includes(prev)) filterClientEl.value = prev;
+    }
+
+    if (pendingEditCalidadProductId) {
+      const targetProd = state.calidadProductos.find(p => String(p.id) === String(pendingEditCalidadProductId));
+      pendingEditCalidadProductId = null;
+      if (targetProd) {
+        populateAltaCalidadFormWithProduct(targetProd);
+      } else {
+        resetAltaCalidadForm();
+      }
+    } else {
+      const currentEditId = document.getElementById('alta-calidad-id')?.value;
+      if (!currentEditId) {
+        resetAltaCalidadForm();
+      }
+    }
+
+    renderAltaCalidadCatalogList();
+  }).catch(() => {});
+}
+
+// --- REGISTRAR CONTROL DE CALIDAD SCREEN ---
 function resetCalidadScreen() {
-  const startForm = document.getElementById('calidad-start-form');
   const execForm = document.getElementById('calidad-execution-form');
-  if (startForm) startForm.reset();
   if (execForm) execForm.reset();
-  
-  const startCard = document.getElementById('calidad-start-card');
+
   const execCard = document.getElementById('calidad-execution-card');
-  if (startCard) startCard.classList.remove('hidden');
   if (execCard) execCard.classList.add('hidden');
-  
+
   const photoPreview = document.getElementById('calidad-photo-preview');
   if (photoPreview) {
     photoPreview.classList.add('hidden');
@@ -2005,278 +2301,396 @@ function resetCalidadScreen() {
     if (img) img.src = '';
   }
   state.calidadPhotoUrl = '';
-  calidadActiveBlueprintUrl = '';
-  calidadNewBlueprintUrl = '';
-  
-  const newPreview = document.getElementById('calidad-new-blueprint-preview');
-  if (newPreview) {
-    newPreview.classList.add('hidden');
-    const img = newPreview.querySelector('img');
-    if (img) img.src = '';
-  }
 
   const activeDisplay = document.getElementById('calidad-active-blueprint-display');
   if (activeDisplay) activeDisplay.classList.add('hidden');
 
+  const dateEl = document.getElementById('calidad-date');
+  if (dateEl) dateEl.value = getLocalDateString();
+
   loadCalidadCatalog();
 }
 
-function loadCalidadCatalog() {
+function renderCalidadFilteredSelect() {
   const select = document.getElementById('calidad-producto-select');
+  const filterClientEl = document.getElementById('calidad-filtro-cliente');
+  const searchEl = document.getElementById('calidad-filtro-producto');
   if (!select) return;
 
+  const clientVal = (filterClientEl?.value || '').trim().toLowerCase();
+  const searchVal = (searchEl?.value || '').trim().toLowerCase();
+  const previousSelected = select.value;
+
+  const filtered = (state.calidadProductos || []).filter(p => {
+    const pClient = (p.client || 'GENERAL').trim();
+    const matchClient = !clientVal || pClient.toLowerCase() === clientVal;
+    const matchProd = !searchVal ||
+      (p.name || '').toLowerCase().includes(searchVal) ||
+      pClient.toLowerCase().includes(searchVal) ||
+      getNormalizedProductSpecs(p).join(' ').toLowerCase().includes(searchVal);
+    return matchClient && matchProd;
+  });
+
+  select.innerHTML = `<option value="">-- Seleccione un producto (${filtered.length} disponible${filtered.length === 1 ? '' : 's'}) --</option>`;
+  filtered.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    const clientPrefix = (p.client && p.client !== 'GENERAL') ? `[${p.client}] ` : '';
+    const specsCount = getNormalizedProductSpecs(p).length;
+    opt.textContent = `${clientPrefix}${p.name} (${specsCount} cota${specsCount === 1 ? '' : 's'})`;
+    select.appendChild(opt);
+  });
+
+  if (previousSelected && filtered.some(p => String(p.id) === String(previousSelected))) {
+    select.value = previousSelected;
+  } else {
+    select.value = '';
+    const execCard = document.getElementById('calidad-execution-card');
+    if (execCard) execCard.classList.add('hidden');
+  }
+}
+
+function loadCalidadCatalog() {
   API.getCalidadProductos().then(prods => {
     state.calidadProductos = prods || [];
-    select.innerHTML = '<option value="__new__">➕ Crear / Cargar Nuevo Producto...</option>';
-    state.calidadProductos.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = p.id;
-      opt.textContent = `${p.name}`;
-      select.appendChild(opt);
-    });
+
+    const clients = getUniqueCalidadClients(state.calidadProductos);
+    const filterClientEl = document.getElementById('calidad-filtro-cliente');
+    if (filterClientEl) {
+      const prevClient = filterClientEl.value;
+      filterClientEl.innerHTML = '<option value="">-- Todos los clientes --</option>';
+      clients.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        filterClientEl.appendChild(opt);
+      });
+      if (clients.includes(prevClient)) filterClientEl.value = prevClient;
+    }
+
+    renderCalidadFilteredSelect();
   }).catch(() => {});
 }
 
+function renderSpecControlBlock(specText, index) {
+  const suggestion = analyzeTaskDescription(specText);
+  const block = document.createElement('div');
+  block.className = 'calidad-spec-control-block';
+  block.setAttribute('data-spec', specText);
+  block.setAttribute('data-type', suggestion.type);
+  block.style.cssText = 'padding: 15px; background: rgba(255,255,255,0.02); border-radius: var(--border-radius-sm); border: 1px solid var(--panel-border);';
+
+  const typeLabelText = (type) => type === 'boolean' ? 'OK / NO OK' : type === 'numeric' ? 'Valor Numérico' : 'Observación';
+
+  block.innerHTML = `
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 12px;">
+      <div>
+        <span style="font-size: 11.5px; font-weight: 700; color: var(--primary-color); text-transform: uppercase;">Especificación / Cota #${index + 1}</span>
+        <h4 style="margin: 3px 0 0; font-size: 15px; color: var(--text-main);">${specText}</h4>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span class="ai-suggestion-tag" style="background: rgba(241, 193, 3, 0.1); color: var(--primary-color); font-weight: bold; font-size: 11.5px; padding: 3px 8px; border-radius: 4px;">
+          💡 <span class="spec-type-label">${typeLabelText(suggestion.type)}</span>
+        </span>
+        <div class="input-type-override" style="display: flex; gap: 4px;">
+          <button type="button" class="btn-icon btn-override-spec-type" data-type="boolean" title="Forzar OK / NO OK">👍</button>
+          <button type="button" class="btn-icon btn-override-spec-type" data-type="numeric" title="Forzar Numérico">🔢</button>
+          <button type="button" class="btn-icon btn-override-spec-type" data-type="text" title="Forzar Observación">📝</button>
+        </div>
+      </div>
+    </div>
+    <div class="spec-input-holder"></div>
+  `;
+
+  const holder = block.querySelector('.spec-input-holder');
+  const typeLabel = block.querySelector('.spec-type-label');
+
+  function renderHolderInput(type, unit = '') {
+    block.setAttribute('data-type', type);
+    block.removeAttribute('data-boolean-value');
+    if (typeLabel) typeLabel.textContent = typeLabelText(type);
+    holder.innerHTML = '';
+
+    if (type === 'boolean') {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'ok-no-ok-selector';
+      wrapper.innerHTML = `
+        <button type="button" class="ok-btn">OK / APTO</button>
+        <button type="button" class="no-ok-btn">NO OK / DEFECTO</button>
+      `;
+      const okBtn = wrapper.querySelector('.ok-btn');
+      const noOkBtn = wrapper.querySelector('.no-ok-btn');
+      okBtn.addEventListener('click', () => {
+        okBtn.classList.add('active');
+        noOkBtn.classList.remove('active');
+        block.setAttribute('data-boolean-value', 'OK');
+      });
+      noOkBtn.addEventListener('click', () => {
+        noOkBtn.classList.add('active');
+        okBtn.classList.remove('active');
+        block.setAttribute('data-boolean-value', 'NO OK');
+      });
+      holder.appendChild(wrapper);
+    } else if (type === 'numeric') {
+      holder.innerHTML = `
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <input type="number" step="any" class="form-control spec-val-input" placeholder="Ingrese valor medido..." style="flex: 1;" required>
+          <span class="text-muted" style="font-weight: 700;">${unit || ''}</span>
+        </div>
+      `;
+    } else {
+      holder.innerHTML = `
+        <input type="text" class="form-control spec-val-input" placeholder="Ingrese resultado u observación del control..." required>
+      `;
+    }
+  }
+
+  renderHolderInput(suggestion.type, suggestion.unit);
+
+  block.querySelectorAll('.btn-override-spec-type').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const newType = btn.getAttribute('data-type');
+      renderHolderInput(newType, newType === 'numeric' ? (suggestion.unit || '') : '');
+    });
+  });
+
+  return block;
+}
+
+function selectProductForControl(prod) {
+  const execCard = document.getElementById('calidad-execution-card');
+  const activeClientBadge = document.getElementById('calidad-active-client-badge');
+  const activeProduct = document.getElementById('calidad-active-product');
+  const activeDisplay = document.getElementById('calidad-active-blueprint-display');
+  const imgBox = document.getElementById('calidad-active-blueprint-img-box');
+  const pdfBox = document.getElementById('calidad-active-blueprint-pdf-box');
+  const activeImg = document.getElementById('calidad-active-blueprint-img');
+  const activeLink = document.getElementById('calidad-active-blueprint-link');
+  const activePdfLink = document.getElementById('calidad-active-blueprint-pdf-link');
+  const specsContainer = document.getElementById('calidad-specs-controls-container');
+  const dateInput = document.getElementById('calidad-date');
+
+  if (!prod || !execCard) {
+    if (execCard) execCard.classList.add('hidden');
+    return;
+  }
+
+  if (activeClientBadge) activeClientBadge.textContent = `Cliente: ${prod.client || 'GENERAL'}`;
+  if (activeProduct) activeProduct.textContent = prod.name;
+  if (dateInput && !dateInput.value) dateInput.value = getLocalDateString();
+
+  if (prod.image) {
+    if (activeDisplay) activeDisplay.classList.remove('hidden');
+    if (isPdfUrl(prod.image)) {
+      if (imgBox) imgBox.classList.add('hidden');
+      if (pdfBox) pdfBox.classList.remove('hidden');
+      if (activePdfLink) activePdfLink.href = prod.image;
+    } else {
+      if (pdfBox) pdfBox.classList.add('hidden');
+      if (imgBox) imgBox.classList.remove('hidden');
+      if (activeImg) activeImg.src = prod.image;
+      if (activeLink) activeLink.href = prod.image;
+    }
+  } else {
+    if (activeDisplay) activeDisplay.classList.add('hidden');
+  }
+
+  const specs = getNormalizedProductSpecs(prod);
+  if (specsContainer) {
+    specsContainer.innerHTML = '';
+    const effectiveSpecs = specs.length > 0 ? specs : ['Control general según plano'];
+    effectiveSpecs.forEach((spec, idx) => {
+      specsContainer.appendChild(renderSpecControlBlock(spec, idx));
+    });
+  }
+
+  execCard.classList.remove('hidden');
+}
+
 function setupCalidadLogic() {
-  const startForm = document.getElementById('calidad-start-form');
+  // --- 1. Lógica de Alta y Modificación de Producto ---
+  const altaForm = document.getElementById('alta-calidad-form');
+  const btnAddSpec = document.getElementById('btn-add-calidad-spec');
+  const btnUploadFile = document.getElementById('btn-alta-calidad-upload');
+  const fileInput = document.getElementById('alta-calidad-file-input');
+  const btnClearFile = document.getElementById('btn-alta-calidad-clear-file');
+  const btnNuevo = document.getElementById('btn-alta-calidad-nuevo');
+  const btnDelete = document.getElementById('btn-alta-calidad-delete');
+  const traerSelect = document.getElementById('alta-calidad-traer-select');
+  const altaFiltroCliente = document.getElementById('alta-calidad-filtro-cliente');
+  const altaBuscarInput = document.getElementById('alta-calidad-buscar');
+
+  if (btnAddSpec) {
+    btnAddSpec.addEventListener('click', () => addAltaCalidadSpecRow(''));
+  }
+
+  if (btnNuevo) {
+    btnNuevo.addEventListener('click', () => resetAltaCalidadForm());
+  }
+
+  if (altaFiltroCliente) {
+    altaFiltroCliente.addEventListener('change', renderAltaCalidadCatalogList);
+  }
+  if (altaBuscarInput) {
+    altaBuscarInput.addEventListener('input', renderAltaCalidadCatalogList);
+  }
+
+  if (traerSelect) {
+    traerSelect.addEventListener('change', () => {
+      const val = traerSelect.value;
+      if (!val) {
+        resetAltaCalidadForm();
+      } else {
+        const prod = (state.calidadProductos || []).find(p => String(p.id) === String(val));
+        if (prod) populateAltaCalidadFormWithProduct(prod);
+      }
+    });
+  }
+
+  if (btnUploadFile && fileInput) {
+    btnUploadFile.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files && fileInput.files[0]) {
+        const f = fileInput.files[0];
+        btnUploadFile.disabled = true;
+        btnUploadFile.textContent = '⏳ Subiendo archivo...';
+        API.uploadImage(f).then(res => {
+          altaCalidadFileUrl = res.url;
+          renderAltaCalidadFilePreview(altaCalidadFileUrl);
+          btnUploadFile.disabled = false;
+          showToast('Plano / archivo cargado correctamente.');
+        }).catch(err => {
+          alert('Error al subir el archivo: ' + err.message);
+          btnUploadFile.textContent = '📐 Subir Plano, Foto o PDF';
+          btnUploadFile.disabled = false;
+        });
+      }
+    });
+  }
+
+  if (btnClearFile) {
+    btnClearFile.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      altaCalidadFileUrl = '';
+      renderAltaCalidadFilePreview('');
+    });
+  }
+
+  if (altaForm) {
+    altaForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const idVal = document.getElementById('alta-calidad-id')?.value;
+      const clientVal = (document.getElementById('alta-calidad-cliente')?.value || 'GENERAL').trim() || 'GENERAL';
+      const nameVal = (document.getElementById('alta-calidad-nombre')?.value || '').trim();
+      const specInputs = Array.from(document.querySelectorAll('#alta-calidad-specs-container .alta-calidad-spec-input'));
+      const specifications = specInputs.map(el => el.value.trim()).filter(Boolean);
+
+      if (!nameVal) {
+        alert('Ingrese el nombre del producto.');
+        return;
+      }
+      if (specifications.length === 0) {
+        alert('Agregue al menos una especificación o cota a controlar.');
+        return;
+      }
+
+      const payload = {
+        client: clientVal,
+        name: nameVal,
+        specifications,
+        specification: specifications.join(' | '),
+        image: altaCalidadFileUrl || ''
+      };
+      if (idVal) payload.id = parseInt(idVal, 10);
+
+      const submitBtn = document.getElementById('btn-alta-calidad-submit');
+      if (submitBtn) submitBtn.disabled = true;
+
+      API.saveCalidadProducto(payload).then(() => {
+        if (submitBtn) submitBtn.disabled = false;
+        showToast(idVal ? 'Producto actualizado correctamente.' : 'Producto dado de alta en el catálogo.');
+        resetAltaCalidadForm();
+        loadAltaProductoCalidadScreen();
+      }).catch(err => {
+        if (submitBtn) submitBtn.disabled = false;
+        alert('Error al guardar el producto: ' + err.message);
+      });
+    });
+  }
+
+  if (btnDelete) {
+    btnDelete.addEventListener('click', () => {
+      const idVal = document.getElementById('alta-calidad-id')?.value;
+      const nameVal = document.getElementById('alta-calidad-nombre')?.value || 'este producto';
+      if (!idVal) return;
+      if (confirm(`¿Está seguro de eliminar "${nameVal}" del catálogo de Calidad?`)) {
+        API.deleteCalidadProducto(idVal).then(() => {
+          showToast('Producto eliminado del catálogo.');
+          resetAltaCalidadForm();
+          loadAltaProductoCalidadScreen();
+        }).catch(err => alert('Error al eliminar producto: ' + err.message));
+      }
+    });
+  }
+
+  // --- 2. Lógica de Registrar Control de Calidad ---
+  const filterClientControl = document.getElementById('calidad-filtro-cliente');
+  const filterProdControl = document.getElementById('calidad-filtro-producto');
+  const selectProduct = document.getElementById('calidad-producto-select');
   const executionForm = document.getElementById('calidad-execution-form');
   const btnCancel = document.getElementById('btn-calidad-cancel');
-  
-  const selectProduct = document.getElementById('calidad-producto-select');
-  const productInput = document.getElementById('calidad-producto');
-  const requirementInput = document.getElementById('calidad-requerimiento');
-  const saveCheckboxGroup = document.getElementById('calidad-save-checkbox-group');
-  const saveCheckbox = document.getElementById('calidad-guardar-producto');
+  const btnEditCurrentProd = document.getElementById('btn-calidad-edit-current-product');
 
-  const activeDisplay = document.getElementById('calidad-active-blueprint-display');
-  const activeImg = document.getElementById('calidad-active-blueprint-img');
-  const btnChangeBlueprint = document.getElementById('btn-change-product-blueprint');
-  
-  const newUploader = document.getElementById('calidad-new-blueprint-uploader');
-  const blueprintInput = document.getElementById('calidad-product-photo-input');
-  const btnUploadBlueprint = document.getElementById('btn-upload-product-blueprint');
-  const newBlueprintPreview = document.getElementById('calidad-new-blueprint-preview');
-  const btnClearNewBlueprint = document.getElementById('btn-clear-product-blueprint');
-
-  const activeProduct = document.getElementById('calidad-active-product');
-  const activeRequirement = document.getElementById('calidad-active-requirement');
-  
-  const aiSuggestionLabel = document.getElementById('calidad-ai-suggestion-label');
-  const inputHolder = document.getElementById('calidad-input-holder');
-  
   const photoInput = document.getElementById('calidad-photo-input');
   const btnUploadPhoto = document.getElementById('btn-calidad-upload-photo');
   const photoPreview = document.getElementById('calidad-photo-preview');
   const previewImg = photoPreview ? photoPreview.querySelector('img') : null;
   const btnClearPhoto = document.getElementById('btn-clear-calidad-photo');
 
-  if (!startForm) return;
+  if (filterClientControl) {
+    filterClientControl.addEventListener('change', renderCalidadFilteredSelect);
+  }
+  if (filterProdControl) {
+    filterProdControl.addEventListener('input', renderCalidadFilteredSelect);
+  }
 
-  // Catalog Select Change
   if (selectProduct) {
     selectProduct.addEventListener('change', () => {
       const val = selectProduct.value;
-      if (val === '__new__') {
-        productInput.value = '';
-        requirementInput.value = '';
-        productInput.readOnly = false;
-        requirementInput.readOnly = false;
-        if (saveCheckboxGroup) saveCheckboxGroup.classList.remove('hidden');
-        if (activeDisplay) activeDisplay.classList.add('hidden');
-        if (newUploader) newUploader.classList.remove('hidden');
-        calidadActiveBlueprintUrl = '';
-      } else {
-        const prod = state.calidadProductos.find(p => p.id == val);
-        if (prod) {
-          productInput.value = prod.name || '';
-          requirementInput.value = prod.specification || '';
-          productInput.readOnly = true;
-          requirementInput.readOnly = true;
-          if (saveCheckboxGroup) saveCheckboxGroup.classList.add('hidden');
-          
-          if (prod.image) {
-            calidadActiveBlueprintUrl = prod.image;
-            if (activeImg) activeImg.src = prod.image;
-            if (activeDisplay) activeDisplay.classList.remove('hidden');
-            if (newUploader) newUploader.classList.add('hidden');
-          } else {
-            calidadActiveBlueprintUrl = '';
-            if (activeDisplay) activeDisplay.classList.add('hidden');
-            if (newUploader) newUploader.classList.remove('hidden');
-          }
-        }
+      if (!val) {
+        selectProductForControl(null);
+        return;
+      }
+      const prod = (state.calidadProductos || []).find(p => String(p.id) === String(val));
+      selectProductForControl(prod || null);
+    });
+  }
+
+  if (btnEditCurrentProd) {
+    btnEditCurrentProd.addEventListener('click', () => {
+      const val = selectProduct?.value;
+      if (val) {
+        pendingEditCalidadProductId = val;
+        showScreen('screen-alta-producto-calidad');
       }
     });
   }
 
-  // Change blueprint button
-  if (btnChangeBlueprint) {
-    btnChangeBlueprint.addEventListener('click', () => {
-      if (newUploader) newUploader.classList.remove('hidden');
-      if (activeDisplay) activeDisplay.classList.add('hidden');
-    });
-  }
-
-  // Blueprint Uploading
-  if (btnUploadBlueprint) {
-    btnUploadBlueprint.addEventListener('click', () => blueprintInput.click());
-  }
-
-  if (blueprintInput) {
-    blueprintInput.addEventListener('change', () => {
-      if (blueprintInput.files && blueprintInput.files[0]) {
-        btnUploadBlueprint.disabled = true;
-        btnUploadBlueprint.textContent = '⏳ Subiendo...';
-        
-        API.uploadImage(blueprintInput.files[0]).then(res => {
-          calidadNewBlueprintUrl = res.url;
-          calidadActiveBlueprintUrl = res.url;
-          if (newBlueprintPreview) {
-            const img = newBlueprintPreview.querySelector('img');
-            if (img) img.src = res.url;
-            newBlueprintPreview.classList.remove('hidden');
-          }
-          btnUploadBlueprint.textContent = '📐 Plano Subido';
-          btnUploadBlueprint.disabled = false;
-        }).catch(err => {
-          alert('Error al subir plano: ' + err.message);
-          btnUploadBlueprint.textContent = '📐 Subir Foto o Plano';
-          btnUploadBlueprint.disabled = false;
-        });
-      }
-    });
-  }
-
-  if (btnClearNewBlueprint) {
-    btnClearNewBlueprint.addEventListener('click', () => {
-      if (blueprintInput) blueprintInput.value = '';
-      if (newBlueprintPreview) {
-        newBlueprintPreview.classList.add('hidden');
-        const img = newBlueprintPreview.querySelector('img');
-        if (img) img.src = '';
-      }
-      calidadNewBlueprintUrl = '';
-      calidadActiveBlueprintUrl = '';
-      btnUploadBlueprint.textContent = '📐 Subir Foto o Plano';
-    });
-  }
-
-  // Form 1: Start Control
-  startForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const product = productInput.value.trim();
-    const requirement = requirementInput.value.trim();
-    
-    if (!product || !requirement) return;
-
-    // Check if we should save product to catalog
-    const isNew = selectProduct.value === '__new__';
-    const shouldSave = saveCheckbox && saveCheckbox.checked;
-
-    if (isNew && shouldSave) {
-      API.saveCalidadProducto({
-        name: product,
-        specification: requirement,
-        image: calidadActiveBlueprintUrl || calidadNewBlueprintUrl || ''
-      }).catch(err => console.error('Error saving product to catalog:', err));
-    }
-    
-    activeProduct.textContent = product;
-    activeRequirement.textContent = requirement;
-    document.getElementById('calidad-date').value = getLocalDateString();
-    
-    // Analyze requirement
-    const iaSuggestion = analyzeTaskDescription(requirement);
-    aiSuggestionLabel.textContent = iaSuggestion.type === 'boolean' ? 'OK / NO OK' : iaSuggestion.type === 'numeric' ? 'Numérico' : 'Observación';
-    
-    calidadSelectedType = iaSuggestion.type;
-    renderCalidadDynamicInput(iaSuggestion);
-    
-    // Transition card
-    document.getElementById('calidad-start-card').classList.add('hidden');
-    document.getElementById('calidad-execution-card').classList.remove('hidden');
-  });
-
-  // Override Buttons
-  document.querySelectorAll('.btn-override-type-calidad').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const type = btn.getAttribute('data-type');
-      calidadSelectedType = type;
-      renderCalidadDynamicInput({ type, label: 'Medición', unit: type === 'numeric' ? ' unid.' : '' });
-    });
-  });
-
-  function renderCalidadDynamicInput(suggestion) {
-    if (!inputHolder) return;
-    inputHolder.innerHTML = '';
-    inputHolder.setAttribute('data-current-type', suggestion.type);
-    inputHolder.removeAttribute('data-value');
-    
-    if (suggestion.type === 'boolean') {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'ok-no-ok-selector';
-      wrapper.innerHTML = `
-        <button type="button" class="ok-btn" id="calidad-ok-btn">OK / APTO</button>
-        <button type="button" class="no-ok-btn" id="calidad-no-ok-btn">NO OK / DEFECTO</button>
-      `;
-      inputHolder.appendChild(wrapper);
-      
-      const okBtn = wrapper.querySelector('.ok-btn');
-      const noOkBtn = wrapper.querySelector('.no-ok-btn');
-      
-      okBtn.addEventListener('click', () => {
-        okBtn.classList.add('active');
-        noOkBtn.classList.remove('active');
-        inputHolder.setAttribute('data-value', 'OK');
-      });
-      
-      noOkBtn.addEventListener('click', () => {
-        noOkBtn.classList.add('active');
-        okBtn.classList.remove('active');
-        inputHolder.setAttribute('data-value', 'NO OK');
-      });
-    } else if (suggestion.type === 'numeric') {
-      const div = document.createElement('div');
-      div.className = 'form-group';
-      div.style.marginBottom = '0';
-      div.innerHTML = `
-        <div style="display:flex; align-items:center; gap:10px;">
-          <input type="number" step="any" class="form-control value-input" id="calidad-val-input" placeholder="Ingrese valor medido" style="flex:1;" required>
-          <span class="text-muted" style="font-weight:700;">${suggestion.unit || ''}</span>
-        </div>
-      `;
-      inputHolder.appendChild(div);
-    } else {
-      const div = document.createElement('div');
-      div.className = 'form-group';
-      div.style.marginBottom = '0';
-      div.innerHTML = `
-        <input type="text" class="form-control value-input" id="calidad-val-input" placeholder="Detalle observaciones o estado general" required>
-      `;
-      inputHolder.appendChild(div);
-    }
-  }
-
-  // Photo uploads
-  if (btnUploadPhoto) {
+  if (btnUploadPhoto && photoInput) {
     btnUploadPhoto.addEventListener('click', () => photoInput.click());
-  }
-  
-  if (photoInput) {
     photoInput.addEventListener('change', () => {
       if (photoInput.files && photoInput.files[0]) {
         btnUploadPhoto.disabled = true;
-        btnUploadPhoto.textContent = '⏳';
-        
+        btnUploadPhoto.textContent = '⏳ Subiendo...';
         API.uploadImage(photoInput.files[0]).then(res => {
           if (previewImg) previewImg.src = res.url;
           if (photoPreview) photoPreview.classList.remove('hidden');
           state.calidadPhotoUrl = res.url;
-          btnUploadPhoto.textContent = '📷 Subir Foto';
+          btnUploadPhoto.textContent = '📷 Subir Foto de Evidencia';
           btnUploadPhoto.disabled = false;
         }).catch(err => {
-          alert('Error al subir la imagen: ' + err.message);
-          btnUploadPhoto.textContent = '📷 Subir Foto';
+          alert('Error al subir archivo: ' + err.message);
+          btnUploadPhoto.textContent = '📷 Subir Foto de Evidencia';
           btnUploadPhoto.disabled = false;
         });
       }
@@ -2296,45 +2710,65 @@ function setupCalidadLogic() {
     btnCancel.addEventListener('click', resetCalidadScreen);
   }
 
-  // Form 2: Execution Save
-  executionForm.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const product = activeProduct.textContent;
-    const requirement = activeRequirement.textContent;
-    const dateStr = document.getElementById('calidad-date').value;
-    
-    let resultVal = '';
-    if (calidadSelectedType === 'boolean') {
-      resultVal = inputHolder.getAttribute('data-value');
-      if (!resultVal) {
-        alert('Por favor seleccione si el producto está OK o NO OK.');
+  if (executionForm) {
+    executionForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const prodId = selectProduct?.value;
+      const prod = (state.calidadProductos || []).find(p => String(p.id) === String(prodId));
+      if (!prod) {
+        alert('Seleccione un producto para registrar el control.');
         return;
       }
-    } else {
-      const inputEl = document.getElementById('calidad-val-input');
-      resultVal = inputEl ? inputEl.value.trim() : '';
-      if (!resultVal) {
-        alert('Por favor ingrese el resultado del control.');
-        return;
-      }
-    }
 
-    saveHistoryRecord(
-      'calidad',
-      product,
-      'calidad',
-      requirement,
-      resultVal,
-      dateStr,
-      state.calidadPhotoUrl
-    ).then(() => {
-      showToast('Control de calidad registrado correctamente.');
-      resetCalidadScreen();
-      showScreen('screen-menu-calidad');
-    }).catch(err => {
-      alert('Error al registrar control: ' + err.message);
+      const dateStr = document.getElementById('calidad-date')?.value || getLocalDateString();
+      const blocks = Array.from(document.querySelectorAll('#calidad-specs-controls-container .calidad-spec-control-block'));
+
+      const entriesToSave = [];
+      for (const block of blocks) {
+        const specName = block.getAttribute('data-spec') || 'Control';
+        const type = block.getAttribute('data-type') || 'text';
+        let resultVal = '';
+
+        if (type === 'boolean') {
+          resultVal = block.getAttribute('data-boolean-value') || '';
+          if (!resultVal) {
+            alert(`Por favor indique OK o NO OK para: "${specName}"`);
+            return;
+          }
+        } else {
+          const inputEl = block.querySelector('.spec-val-input');
+          resultVal = inputEl ? inputEl.value.trim() : '';
+          if (!resultVal) {
+            alert(`Por favor ingrese el resultado para: "${specName}"`);
+            return;
+          }
+        }
+        entriesToSave.push({ specName, resultVal });
+      }
+
+      const productLabel = (prod.client && prod.client !== 'GENERAL')
+        ? `[${prod.client}] ${prod.name}`
+        : prod.name;
+
+      Promise.all(entriesToSave.map(entry =>
+        saveHistoryRecord(
+          'calidad',
+          productLabel,
+          'calidad',
+          entry.specName,
+          entry.resultVal,
+          dateStr,
+          state.calidadPhotoUrl
+        )
+      )).then(() => {
+        showToast('Control de calidad registrado correctamente.');
+        resetCalidadScreen();
+        showScreen('screen-menu-calidad');
+      }).catch(err => {
+        alert('Error al registrar control: ' + err.message);
+      });
     });
-  });
+  }
 }
 
 // --- AUDITORIA LOGIC ---

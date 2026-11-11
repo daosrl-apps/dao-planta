@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dao-planta-v11';
+const CACHE_NAME = 'dao-planta-v14';
 const ASSETS = [
   './',
   './index.html',
