@@ -1,7 +1,10 @@
 import os
 import json
 import uuid
+import shutil
+import threading
 from flask import Flask, request, jsonify, send_from_directory, session, redirect
+from rrhh_routes import create_rrhh_blueprint, ensure_rrhh_schema
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASE_DIR)
@@ -11,6 +14,8 @@ app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50 MB max upload size
 PORT = 8080
 DATA_FILE = os.path.join(BASE_DIR, "Datos.json")
 UPLOAD_FOLDER = os.path.join(BASE_DIR, "uploads")
+RRHH_MODULE_DIR = os.path.join(BASE_DIR, "rrhh_module")
+DATA_LOCK = threading.RLock()
 
 # Ensure uploads folder exists and has write permissions
 if not os.path.exists(UPLOAD_FOLDER):
@@ -130,57 +135,81 @@ def init_demo_database():
         json.dump(demo_data, f, indent=4, ensure_ascii=False)
     return demo_data
 
-# Preseed data if not exists
+# Preseed data if not exists (thread-safe + atomic writes + automatic backup; NEVER wipes existing Datos.json)
 def load_data():
-    file_path = get_data_filepath()
-    is_demo = session.get('is_demo', False)
-    
-    if not os.path.exists(file_path):
-        if is_demo:
-            default_data = init_demo_database()
-        else:
-            default_data = {
-                "usuarios": [
-                    {"username": "admin", "password": "admin", "role": "admin", "permissions": DEFAULT_PERMISSIONS},
-                    {"username": "supervisor", "password": "supervisor", "role": "supervisor", "permissions": DEFAULT_PERMISSIONS}
-                ],
-                "maquinas": [],
-                "historial": [],
-                "tareas_auditoria": DEFAULT_AUDIT_TASKS.copy(),
-                "productos_calidad": []
-            }
-            save_data(default_data)
-        return default_data
-    
-    try:
-        with open(file_path, "r", encoding="utf-8") as f:
-            data = json.load(f)
-            updated = False
-            if "tareas_auditoria" not in data:
-                data["tareas_auditoria"] = DEFAULT_AUDIT_TASKS.copy()
-                updated = True
-            if "productos_calidad" not in data:
-                data["productos_calidad"] = []
-                updated = True
-            if updated:
-                save_data(data)
-            return data
-    except Exception:
-        return {
-            "usuarios": [
-                {"username": "admin", "password": "admin", "role": "admin", "permissions": DEFAULT_PERMISSIONS},
-                {"username": "supervisor", "password": "supervisor", "role": "supervisor", "permissions": DEFAULT_PERMISSIONS}
-            ],
-            "maquinas": [],
-            "historial": [],
-            "tareas_auditoria": DEFAULT_AUDIT_TASKS.copy(),
-            "productos_calidad": []
-        }
+    with DATA_LOCK:
+        file_path = get_data_filepath()
+        is_demo = session.get('is_demo', False)
+
+        if not os.path.exists(file_path):
+            if is_demo:
+                default_data = init_demo_database()
+            else:
+                default_data = {
+                    "usuarios": [
+                        {"username": "admin", "password": "admin", "role": "admin", "permissions": DEFAULT_PERMISSIONS},
+                        {"username": "supervisor", "password": "supervisor", "role": "supervisor", "permissions": DEFAULT_PERMISSIONS}
+                    ],
+                    "maquinas": [],
+                    "historial": [],
+                    "tareas_auditoria": DEFAULT_AUDIT_TASKS.copy(),
+                    "productos_calidad": []
+                }
+                ensure_rrhh_schema(default_data)
+                save_data(default_data)
+            return default_data
+
+        bak_path = file_path + ".bak"
+        try:
+            with open(file_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except Exception as read_err:
+            # NEVER overwrite production Datos.json with empty defaults; try backup first
+            if os.path.exists(bak_path):
+                try:
+                    with open(bak_path, "r", encoding="utf-8") as bf:
+                        data = json.load(bf)
+                    save_data(data)
+                except Exception:
+                    raise RuntimeError(f"Error al leer {file_path} y su respaldo: {read_err}") from read_err
+            else:
+                raise RuntimeError(f"Error al leer {file_path}: {read_err}") from read_err
+
+        updated = False
+        if "tareas_auditoria" not in data:
+            data["tareas_auditoria"] = DEFAULT_AUDIT_TASKS.copy()
+            updated = True
+        if "productos_calidad" not in data:
+            data["productos_calidad"] = []
+            updated = True
+        _, rrhh_changed = ensure_rrhh_schema(data)
+        if rrhh_changed:
+            updated = True
+        if updated:
+            save_data(data)
+        return data
 
 def save_data(data):
-    file_path = get_data_filepath()
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=4, ensure_ascii=False)
+    with DATA_LOCK:
+        file_path = get_data_filepath()
+        serialized = json.dumps(data, indent=4, ensure_ascii=False)
+        bak_path = file_path + ".bak"
+        if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
+            try:
+                shutil.copy2(file_path, bak_path)
+            except Exception:
+                pass
+        tmp_path = f"{file_path}.{uuid.uuid4().hex}.tmp"
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write(serialized)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, file_path)
+
+# Register RRHH Blueprint (exclusive access for admin / luciano)
+app.register_blueprint(
+    create_rrhh_blueprint(load_data, save_data, UPLOAD_FOLDER, RRHH_MODULE_DIR)
+)
 
 # Root static routing
 @app.route('/')
@@ -223,6 +252,8 @@ def login():
         data = load_data()
         for user in data["usuarios"]:
             if user["username"].strip().lower() == username and user["password"] == password:
+                session['username'] = user["username"].strip().lower()
+                session['role'] = user["role"]
                 return jsonify({
                     "username": user["username"],
                     "role": user["role"],
@@ -232,6 +263,28 @@ def login():
         return jsonify({"error": "Usuario o contraseña incorrectos"}), 401
     except Exception as e:
         return jsonify({"error": f"Error interno: {str(e)}"}), 500
+
+@app.route('/api/logout', methods=['POST'])
+def logout_api():
+    session.pop('username', None)
+    session.pop('role', None)
+    return jsonify({"success": True})
+
+@app.route('/api/me', methods=['GET'])
+def current_session_user():
+    uname = (session.get('username') or '').strip().lower()
+    if not uname:
+        return jsonify({"authenticated": False}), 200
+    data = load_data()
+    user = next((u for u in data["usuarios"] if u["username"].strip().lower() == uname), None)
+    if not user:
+        return jsonify({"authenticated": False}), 200
+    return jsonify({
+        "authenticated": True,
+        "username": user["username"],
+        "role": user["role"],
+        "permissions": get_user_permissions(user)
+    })
 
 # 2. USER MANAGEMENT
 @app.route('/api/users', methods=['GET', 'POST'])

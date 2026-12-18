@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DAO PLANTA — RRHH</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/rrhh-module/style.css?v=1">
+</head>
+<body>
+
+  <!-- App Shell -->
+  <div id="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="sidebar-toggle" class="header-icon-btn" aria-label="Abrir menú">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z"/></svg>
+        </button>
+        <img src="/rrhh-module/logo.svg" alt="DAO SRL" class="header-logo">
+        <span class="header-title">DAO <span class="highlight">PLANTA</span> <span class="header-sub">/ RRHH</span></span>
+      </div>
+      <div class="header-right">
+        <div class="user-badge">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <span>luciano</span>
+          <span class="badge badge-gold">ADMINISTRADOR</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Sidebar -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <nav class="sidebar-nav">
+        <div class="sidebar-section-label">RECURSOS HUMANOS</div>
+        <ul>
+          <li>
+            <a href="#" class="nav-item active" data-screen="screen-resumen">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+              <span>Resumen / Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-screen="screen-liquidar">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+              <span>Liquidar Sueldos</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-screen="screen-adelantos">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+              <span>Adelantos</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-screen="screen-empleados">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+              <span>Empleados</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-screen="screen-categorias">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l-5.5 9h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z"/></svg>
+              <span>Categorías</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-item" data-screen="screen-config">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+              <span>Configuración RRHH</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Main Content -->
+    <main class="app-content">
+
+      <!-- ==================== SCREEN 1: RESUMEN / DASHBOARD ==================== -->
+      <section id="screen-resumen" class="content-screen active">
+        <div class="screen-header-row">
+          <div>
+            <h2>Resumen de Sueldos</h2>
+            <p class="subtitle">Control mensual de liquidaciones, adelantos, montos en blanco/negro, sábados y horas extras.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" id="btn-download-mes-pdf" title="Todos los recibos en un solo PDF para imprimir">
+              📄 Todos en 1 PDF
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-download-mes-zip" title="Un PDF por empleado en un archivo ZIP para mandar por WhatsApp">
+              📦 Descargar ZIP (WhatsApp)
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="panel filter-bar">
+          <div class="filter-group">
+            <label for="resumen-filter-mes">Mes</label>
+            <select id="resumen-filter-mes"></select>
+          </div>
+          <div class="filter-group">
+            <label for="resumen-filter-emp">Empleado</label>
+            <select id="resumen-filter-emp"></select>
+          </div>
+          <div class="filter-group">
+            <label for="resumen-filter-reg">Situación</label>
+            <select id="resumen-filter-reg">
+              <option value="">Todos</option>
+              <option value="si">Solo En Blanco (Registrados)</option>
+              <option value="no">Solo En Negro (No registrados)</option>
+            </select>
+          </div>
+          <div class="filter-group filter-action">
+            <button type="button" class="btn btn-primary" onclick="openNuevaLiquidacion()">+ Nueva Liquidación</button>
+          </div>
+        </div>
+
+        <!-- KPI Grid -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-gold">
+            <span class="kpi-label">Saldo Total a Pagar en Mano</span>
+            <span class="kpi-value" id="kpi-en-mano">$ 0</span>
+            <span class="kpi-sub" id="kpi-recibos-count">0 recibos liquidados</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Total Bruto (Sub-Total)</span>
+            <span class="kpi-value" id="kpi-bruto">$ 0</span>
+            <span class="kpi-sub">Total devengado del período</span>
+          </div>
+          <div class="kpi-card kpi-info">
+            <span class="kpi-label">En Blanco (Transferencia)</span>
+            <span class="kpi-value" id="kpi-blanco">$ 0</span>
+            <span class="kpi-sub">Pagado por recibo bancario</span>
+          </div>
+          <div class="kpi-card kpi-warning">
+            <span class="kpi-label">En Negro / Efectivo Total</span>
+            <span class="kpi-value" id="kpi-negro">$ 0</span>
+            <span class="kpi-sub">Adelantos + Sábados + Saldo mano</span>
+          </div>
+          <div class="kpi-card kpi-danger">
+            <span class="kpi-label">Adelantos Otorgados</span>
+            <span class="kpi-value" id="kpi-adelantos">$ 0</span>
+            <span class="kpi-sub">Descontados en el período</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Sábados / Feriados Trab.</span>
+            <span class="kpi-value" id="kpi-sabados">0</span>
+            <span class="kpi-sub" id="kpi-sabados-monto">$ 0</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Horas Extras Trabajadas</span>
+            <span class="kpi-value" id="kpi-horas-extras">0 hs</span>
+            <span class="kpi-sub" id="kpi-horas-extras-monto">$ 0</span>
+          </div>
+        </div>
+
+        <!-- Pending employees for selected month -->
+        <div id="resumen-pendientes-box" class="panel pending-strip hidden">
+          <div class="pending-strip-header">
+            <span>⏳ <strong>Empleados activos pendientes de liquidar en este mes:</strong></span>
+          </div>
+          <div id="resumen-pendientes-chips" class="pending-chips"></div>
+        </div>
+
+        <!-- Summary Table -->
+        <div class="panel">
+          <div class="panel-header">
+            <h3>Detalle por Empleado</h3>
+            <span class="text-muted" id="resumen-table-subtitle"></span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Empleado</th>
+                  <th>Categoría</th>
+                  <th>Mes</th>
+                  <th>Situación</th>
+                  <th class="num">Sub-Total</th>
+                  <th class="num">En Blanco</th>
+                  <th class="num">En Negro</th>
+                  <th class="num">Adelantos</th>
+                  <th class="num">Sáb/Fer</th>
+                  <th class="num">Hs Extras</th>
+                  <th class="num">Total Mano</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="resumen-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: LIQUIDAR SUELDOS ==================== -->
+      <section id="screen-liquidar" class="content-screen">
+        <div class="screen-header-row">
+          <div>
+            <h2>Liquidar Sueldo</h2>
+            <p class="subtitle">Subí la foto de la planilla mensual o cargá los valores y descargá el recibo en PDF listo para WhatsApp.</p>
+          </div>
+        </div>
+
+        <!-- Selector Bar -->
+        <div class="panel liq-selector-bar">
+          <div class="form-group">
+            <label for="liq-mes">Mes a liquidar</label>
+            <input type="month" id="liq-mes">
+          </div>
+          <div class="form-group" style="flex: 2;">
+            <label for="liq-empleado">Empleado</label>
+            <select id="liq-empleado"></select>
+          </div>
+          <div class="form-group" id="liq-status-badge-wrap">
+            <label>Estado</label>
+            <div id="liq-status-badge" class="status-pill status-new">Nueva liquidación</div>
+          </div>
+        </div>
+
+        <!-- Two Column Workspace: Left = Inputs & Photo, Right = Live Receipt -->
+        <div class="liq-workspace">
+          <!-- LEFT COLUMN -->
+          <div class="liq-left">
+
+            <!-- Photo Scanner Card (Visible for Planta) -->
+            <div class="panel" id="card-scanner-planilla">
+              <div class="panel-header">
+                <h3>📸 Lector Automático de Planilla (IA)</h3>
+                <span class="badge badge-info">Opcional</span>
+              </div>
+              <p class="helper-text">Sacale foto a la hoja del mes que firma el empleado y subila acá. La IA lee automáticamente días trabajados, feriados, sábados (Si P), horas extras y turnos noche.</p>
+
+              <div class="upload-dropzone" id="planilla-dropzone">
+                <input type="file" id="planilla-file-input" accept="image/*" hidden>
+                <div class="dropzone-content">
+                  <div class="dropzone-icon">📷</div>
+                  <div>
+                    <strong>Hacé clic para subir la foto de la planilla</strong>
+                    <div class="text-muted">o arrastrá la imagen de WhatsApp acá (JPG, PNG, WEBP)</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="scanner-loading" class="scanner-loading hidden">
+                <div class="spinner"></div>
+                <span>Leyendo planilla manuscrita con Gemini IA... Esto tarda unos segundos.</span>
+              </div>
+
+              <div id="scanner-alert" class="alert-box hidden"></div>
+
+              <!-- Scanned Photo + Visual Calendar Grid Verification -->
+              <div id="scanner-results-wrap" class="hidden">
+                <div class="scanner-preview-grid">
+                  <div class="scanner-photo-box">
+                    <div class="small-label">Foto cargada (clic para ampliar)</div>
+                    <div class="photo-thumb-frame">
+                      <img id="scanner-photo-img" src="" alt="Planilla cargada" onclick="openPhotoModal(this.src)">
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm btn-block" style="margin-top:6px;" onclick="rotatePhotoPreview()">↻ Rotar vista</button>
+                  </div>
+                  <div class="scanner-meta-box">
+                    <div id="scanner-detected-info" class="detected-meta"></div>
+                    <p class="helper-text" style="margin-top:8px; margin-bottom:10px;">Revisá la planilla visual de abajo (tiene el mismo formato de la hoja). Tocá cualquier día para corregir horas extras, Noche, ausencias o sábados.</p>
+                    <button type="button" class="btn btn-primary btn-sm" id="btn-open-compare-modal" onclick="openCompareModal()">🔍 Comparar Foto y Planilla lado a lado</button>
+                  </div>
+                </div>
+
+                <!-- 6-column Visual Paper-Format Calendar Grid -->
+                <div id="planilla-calendar-inline" class="planilla-cal-wrap"></div>
+              </div>
+
+              <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-open-blank-calendar" onclick="initBlankCalendarGrid()">📅 Cargar / Editar planilla visual sin foto</button>
+              </div>
+            </div>
+
+            <!-- Editable Monthly Scale Snapshot (protects old months from future raises/category changes) -->
+            <div class="panel" id="card-escala-mes">
+              <div class="panel-header">
+                <h3>💰 Escala Aplicada a esta Liquidación</h3>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-usar-escala-actual" title="Cargar el sueldo básico y sábado vigentes hoy para esta categoría">Usar escala actual</button>
+              </div>
+              <p class="helper-text" id="liq-escala-hint">Queda guardada fija en esta liquidación: si mañana das un aumento o cambiás de categoría al empleado, los meses anteriores NO se modifican.</p>
+              <div class="form-grid-2">
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="liq-sueldo-basico">Sueldo Básico de este mes</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-sueldo-basico" value="0">
+                  </div>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                  <label for="liq-valor-sabado">Valor Día Sábado de este mes</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-valor-sabado" value="0">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- PLANTA Inputs -->
+            <div class="panel" id="card-inputs-planta">
+              <div class="panel-header">
+                <h3>📋 Datos de Planilla (Planta)</h3>
+                <span class="text-muted" id="planta-mes-habiles-hint"></span>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="liq-dias-normales">Días Normales Trabajados</label>
+                  <input type="number" id="liq-dias-normales" min="0" max="31" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="liq-feriados">Feriados del Mes (Lun a Vie)</label>
+                  <input type="number" id="liq-feriados" min="0" max="10" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="liq-sabados">Sábados y Feriados Trabajados</label>
+                  <input type="number" id="liq-sabados" min="0" max="15" value="0">
+                </div>
+                <div class="form-group">
+                  <label for="liq-sabados-pagados">Ya pagados en efectivo (Si P)</label>
+                  <input type="number" id="liq-sabados-pagados" min="0" max="15" value="0">
+                  <small class="field-hint">Por defecto igual a los sábados/feriados trabajados</small>
+                </div>
+                <div class="form-group">
+                  <label for="liq-horas-extras">Horas Extras Trabajadas</label>
+                  <input type="number" id="liq-horas-extras" min="0" step="0.5" value="0">
+                  <small class="field-hint">Acepta medias horas (ej: 38.5)</small>
+                </div>
+                <div class="form-group">
+                  <label for="liq-turnos-noche">Turnos Noche</label>
+                  <input type="number" id="liq-turnos-noche" min="0" max="31" value="0">
+                </div>
+              </div>
+
+              <div class="checkbox-row-grid">
+                <label class="toggle-check">
+                  <input type="checkbox" id="liq-asistencia">
+                  <span>Asistencia Perfecta (<span id="lbl-pct-asis">10</span>% Básico)</span>
+                </label>
+                <label class="toggle-check">
+                  <input type="checkbox" id="liq-supervision">
+                  <span>Tareas de Supervisión (<span id="lbl-pct-sup">15</span>% Básico)</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- ENCARGADO Inputs (Rodrigo) -->
+            <div class="panel hidden" id="card-inputs-encargado">
+              <div class="panel-header">
+                <h3>🔑 Adicionales Mensuales (Encargado)</h3>
+              </div>
+              <p class="helper-text">Cargá los montos variables de este mes para combustible y teléfono. Se suman al sueldo básico antes de descontar transferencia y adelantos.</p>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="liq-combustible">Combustible</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-combustible" value="0" placeholder="0">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="liq-telefono">Teléfono</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-telefono" value="0" placeholder="0">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- FIJO Info Card -->
+            <div class="panel hidden" id="card-inputs-fijo">
+              <div class="panel-header">
+                <h3>💼 Sueldo Mensual Fijo</h3>
+              </div>
+              <p class="helper-text">Esta categoría tiene sueldo mensual fijo acordado (sin planilla de asistencia). Podés cargar transferencia, adelantos o aguinaldo abajo.</p>
+            </div>
+
+            <!-- Common Financial Inputs: Transferencia, Aguinaldo, Adelantos -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3>💵 Transferencia, Aguinaldo y Adelantos</h3>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group" id="group-transferencia">
+                  <label for="liq-transferencia">Transferencia (En Blanco)</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-transferencia" value="0" placeholder="0">
+                  </div>
+                  <small class="field-hint" id="hint-transferencia">Se descuenta del total a pagar en mano</small>
+                </div>
+                <div class="form-group">
+                  <label class="toggle-check" style="margin-top: 6px; margin-bottom: 8px;">
+                    <input type="checkbox" id="liq-aguinaldo-check">
+                    <span>Incluir Aguinaldo (50% Básico)</span>
+                  </label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="liq-aguinaldo-monto" placeholder="Automático (50% del básico)" disabled>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Advances section (read-only summary pulled from Adelantos menu) -->
+              <div class="adelantos-inline-box">
+                <div class="adelantos-inline-header">
+                  <strong>Adelantos de este mes</strong>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span id="liq-adelantos-total-badge" class="badge badge-danger">$ 0</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('screen-adelantos')">Ir a Adelantos →</button>
+                  </div>
+                </div>
+                <div id="liq-adelantos-list" class="adelantos-chips" style="margin-bottom:0;"></div>
+              </div>
+
+              <div class="form-group" style="margin-top: 14px;">
+                <label for="liq-notas">Observaciones (opcional, aparece al pie del PDF)</label>
+                <input type="text" id="liq-notas" placeholder="Ej: Incluye ajuste de horas...">
+              </div>
+
+              <div class="liq-actions-footer">
+                <button type="button" class="btn btn-primary btn-lg" id="btn-guardar-liq">💾 Guardar Liquidación</button>
+                <button type="button" class="btn btn-success btn-lg" id="btn-guardar-y-pdf">📄 Guardar y Descargar PDF</button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- RIGHT COLUMN: LIVE RECEIPT PREVIEW -->
+          <div class="liq-right">
+            <div class="receipt-sticky-wrap">
+              <div class="receipt-toolbar">
+                <span><strong>Vista Previa del Recibo</strong> (mismo formato que entregás)</span>
+                <div class="receipt-toolbar-btns">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-preview-pdf" disabled>📄 Descargar PDF</button>
+                </div>
+              </div>
+              <div id="receipt-paper" class="receipt-paper">
+                <!-- Rendered dynamically by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 3: ADELANTOS ==================== -->
+      <section id="screen-adelantos" class="content-screen">
+        <div class="screen-header">
+          <h2>Adelantos</h2>
+          <p class="subtitle">Registrá los adelantos durante el mes. A fin de mes aparecen cargados solos en la liquidación de cada empleado.</p>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <h3>Registrar Nuevo Adelanto</h3>
+
+            <!-- PDF / Image Receipt Auto-Fill Dropzone -->
+            <div class="upload-dropzone" id="adelanto-dropzone" style="padding: 14px 12px; margin-bottom: 14px;">
+              <input type="file" id="adelanto-file-input" accept=".pdf,image/*" hidden>
+              <div class="dropzone-content">
+                <div class="dropzone-icon" style="font-size: 24px;">📄</div>
+                <div>
+                  <strong>Subir comprobante PDF (o captura)</strong>
+                  <div class="text-muted">La IA lee empleado, fecha y monto automáticamente. Si es en efectivo, completá abajo a mano.</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="adelanto-scan-loading" class="scanner-loading hidden" style="margin-top:0; margin-bottom: 12px;">
+              <div class="spinner"></div>
+              <span>Leyendo comprobante con Gemini IA...</span>
+            </div>
+            <div id="adelanto-scan-alert" class="alert-box hidden" style="margin-top:0; margin-bottom: 12px;"></div>
+
+            <form id="form-adelanto">
+              <input type="hidden" id="ad-comprobante-url">
+              <div class="form-group">
+                <label for="ad-empleado">Empleado</label>
+                <select id="ad-empleado" required></select>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ad-mes">Mes del sueldo</label>
+                  <input type="month" id="ad-mes" required>
+                </div>
+                <div class="form-group">
+                  <label for="ad-fecha">Fecha de entrega</label>
+                  <input type="date" id="ad-fecha" required>
+                </div>
+              </div>
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="ad-monto">Monto</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="ad-monto" required placeholder="250.000">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="ad-forma-pago">Forma de pago</label>
+                  <select id="ad-forma-pago">
+                    <option value="efectivo">Efectivo</option>
+                    <option value="transferencia">Transferencia (PDF)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="ad-nota">Detalle / Nota (opcional)</label>
+                <input type="text" id="ad-nota" placeholder="Ej: Adelanto quincena en efectivo">
+              </div>
+              <div id="ad-attached-badge" class="hidden" style="margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; background: rgba(14,165,233,0.12); border: 1px solid rgba(14,165,233,0.3); font-size: 12.5px;">
+                <span id="ad-attached-name">📎 Comprobante adjunto</span>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-clear-comprobante">Quitar</button>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">Registrar Adelanto</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3>Adelantos Registrados</h3>
+              <div class="inline-filters">
+                <input type="month" id="ad-filter-mes">
+                <select id="ad-filter-emp"></select>
+              </div>
+            </div>
+            <div class="adelantos-total-bar">
+              <span>Total adelantos filtrados:</span>
+              <strong id="ad-total-filtrado">$ 0</strong>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Fecha</th>
+                    <th>Mes</th>
+                    <th>Empleado</th>
+                    <th>Pago</th>
+                    <th>Detalle</th>
+                    <th class="num">Monto</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="adelantos-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: EMPLEADOS ==================== -->
+      <section id="screen-empleados" class="content-screen">
+        <div class="screen-header">
+          <h2>Empleados</h2>
+          <p class="subtitle">Cargá tus empleados, su categoría, si están registrados (en blanco) y si cobran tareas de supervisión.</p>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 id="emp-form-title">Nuevo Empleado</h3>
+              <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-emp-cancel">Cancelar</button>
+            </div>
+            <form id="form-empleado">
+              <input type="hidden" id="emp-id">
+              <div class="form-group">
+                <label for="emp-nombre">Nombre y Apellido</label>
+                <input type="text" id="emp-nombre" required placeholder="Ej: Andres Chamorro">
+              </div>
+              <div class="form-group">
+                <label for="emp-categoria">Categoría</label>
+                <select id="emp-categoria" required></select>
+              </div>
+              <div class="form-group">
+                <label class="toggle-check">
+                  <input type="checkbox" id="emp-registrado">
+                  <span>Empleado Registrado (En Blanco — habilita Transferencia)</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="toggle-check">
+                  <input type="checkbox" id="emp-supervision">
+                  <span>Cobra Tareas de Supervisión (15% Básico)</span>
+                </label>
+              </div>
+              <div class="form-group">
+                <label class="toggle-check">
+                  <input type="checkbox" id="emp-activo" checked>
+                  <span>Empleado Activo</span>
+                </label>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block" id="btn-emp-submit">Guardar Empleado</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>Plantel Registrado</h3>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Categoría</th>
+                    <th>Modalidad</th>
+                    <th>Situación</th>
+                    <th>Supervisión</th>
+                    <th class="num">Básico</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="empleados-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 5: CATEGORIAS ==================== -->
+      <section id="screen-categorias" class="content-screen">
+        <div class="screen-header">
+          <h2>Categorías y Escala Salarial</h2>
+          <p class="subtitle">Editá los sueldos básicos y el valor de los días sábados cada vez que haya un aumento. También podés crear o eliminar categorías.</p>
+        </div>
+
+        <div class="two-col-layout">
+          <div>
+            <div class="panel">
+              <div class="panel-header">
+                <h3 id="cat-form-title">Nueva Categoría</h3>
+                <button type="button" class="btn btn-secondary btn-sm hidden" id="btn-cat-cancel">Cancelar</button>
+              </div>
+              <form id="form-categoria">
+                <input type="hidden" id="cat-id">
+                <div class="form-group">
+                  <label for="cat-nombre">Nombre de la Categoría</label>
+                  <input type="text" id="cat-nombre" required placeholder="Ej: 4°, Aprendiz, Encargado...">
+                </div>
+                <div class="form-group">
+                  <label for="cat-tipo">Modalidad de Cálculo</label>
+                  <select id="cat-tipo">
+                    <option value="planta">Planta (con planilla de asistencia)</option>
+                    <option value="encargado">Encargado (Fijo + Combustible y Teléfono)</option>
+                    <option value="fijo">Sueldo Fijo (sin planilla)</option>
+                  </select>
+                </div>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="cat-basico">Sueldo Básico</label>
+                    <div class="currency-input-wrap">
+                      <span class="currency-prefix">$</span>
+                      <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="cat-basico" required placeholder="1.214.024">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="cat-sabado">Valor Día Sábado</label>
+                    <div class="currency-input-wrap">
+                      <span class="currency-prefix">$</span>
+                      <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="cat-sabado" value="0" placeholder="50.000">
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="cat-horas">Horas Diarias Base</label>
+                  <input type="number" id="cat-horas" min="1" max="24" step="0.5" value="9">
+                </div>
+                <button type="submit" class="btn btn-primary btn-block" id="btn-cat-submit">Guardar Categoría</button>
+              </form>
+            </div>
+
+            <!-- Bulk Raise Card -->
+            <div class="panel" style="margin-top: 20px;">
+              <h3>📈 Aplicar Aumento Porcentual (UOM)</h3>
+              <p class="helper-text">Actualizá todos los básicos de una sola vez aplicando un porcentaje de aumento.</p>
+              <form id="form-aumento-masivo">
+                <div class="form-group">
+                  <label for="aumento-pct">Porcentaje de aumento (%)</label>
+                  <input type="number" id="aumento-pct" step="0.1" placeholder="Ej: 5" required>
+                </div>
+                <div class="form-group">
+                  <label class="toggle-check">
+                    <input type="checkbox" id="aumento-sabado">
+                    <span>Aplicar también al Valor Día Sábado</span>
+                  </label>
+                </div>
+                <div class="form-group">
+                  <label class="toggle-check">
+                    <input type="checkbox" id="aumento-solo-planta">
+                    <span>Aplicar solo a categorías de Planta</span>
+                  </label>
+                </div>
+                <button type="submit" class="btn btn-warning btn-block">Aplicar Aumento</button>
+              </form>
+            </div>
+          </div>
+
+          <div>
+            <div class="panel">
+              <h3>Escala Vigente</h3>
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Categoría</th>
+                      <th>Modalidad</th>
+                      <th class="num">Básico Mensual</th>
+                      <th class="num">Valor Sábado</th>
+                      <th class="num">Valor Día</th>
+                      <th class="num">Hora Extra</th>
+                      <th>Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="categorias-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Historical Scales Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <h3>📅 Historial de Escalas por Mes</h3>
+                <div class="inline-filters">
+                  <input type="month" id="hist-escala-mes">
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-editar-escala-mes">✏️ Cargar / Editar Escala de este Mes</button>
+                </div>
+              </div>
+              <p class="helper-text">Cargá escalas de meses anteriores (ej. agosto 2026) sin tocar tu escala vigente actual. Cuando liquides un mes viejo, la app usa automáticamente la escala vigente en esa fecha.</p>
+
+              <!-- Inline Editor for a specific month's scale -->
+              <div id="hist-escala-editor" class="hidden" style="margin-bottom: 16px; padding: 14px; border-radius: 8px; background: rgba(241, 193, 3, 0.06); border: 1px solid rgba(241, 193, 3, 0.35);">
+                <div class="panel-header" style="margin-bottom: 10px;">
+                  <strong id="hist-editor-title" style="color: var(--primary-color);">Editando escala</strong>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="closeHistEscalaEditor()">Cancelar</button>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table compact-table">
+                    <thead>
+                      <tr>
+                        <th>Categoría</th>
+                        <th>Sueldo Básico</th>
+                        <th>Valor Sábado</th>
+                      </tr>
+                    </thead>
+                    <tbody id="hist-editor-tbody"></tbody>
+                  </table>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="closeHistEscalaEditor()">Cancelar</button>
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-hist-editor">💾 Guardar Escala del Mes</button>
+                </div>
+              </div>
+
+              <div id="historial-escalas-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 6: CONFIGURACION ==================== -->
+      <section id="screen-config" class="content-screen">
+        <div class="screen-header">
+          <h2>Configuración RRHH</h2>
+          <p class="subtitle">Parámetros editables de liquidación y clave de Gemini IA para leer las fotos de planillas.</p>
+        </div>
+
+        <div class="two-col-layout">
+          <div class="panel">
+            <h3>Parámetros de Cálculo</h3>
+            <form id="form-config-calc">
+              <div class="form-grid-2">
+                <div class="form-group">
+                  <label for="cfg-turno-noche">Adicional Turno Noche</label>
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix">$</span>
+                    <input type="text" inputmode="numeric" autocomplete="off" class="money-input" id="cfg-turno-noche" required placeholder="15.000">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="cfg-dias-mes">Días Normales Base por Mes</label>
+                  <input type="number" id="cfg-dias-mes" min="1" max="31" required>
+                </div>
+                <div class="form-group">
+                  <label for="cfg-horas-dia">Horas Diarias Base Planta</label>
+                  <input type="number" id="cfg-horas-dia" min="1" max="24" step="0.5" required>
+                </div>
+                <div class="form-group">
+                  <label for="cfg-mult-extra">Multiplicador Hora Extra</label>
+                  <input type="number" id="cfg-mult-extra" min="1" max="5" step="0.1" required>
+                  <small class="field-hint">2 = al 100% (el doble de la hora normal)</small>
+                </div>
+                <div class="form-group">
+                  <label for="cfg-pct-asis">Asistencia Perfecta (% Básico)</label>
+                  <input type="number" id="cfg-pct-asis" min="0" max="100" step="1" required>
+                </div>
+                <div class="form-group">
+                  <label for="cfg-pct-sup">Tareas de Supervisión (% Básico)</label>
+                  <input type="number" id="cfg-pct-sup" min="0" max="100" step="1" required>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Parámetros</button>
+            </form>
+          </div>
+
+          <div class="panel">
+            <h3>🤖 Lectura de Fotos con Gemini IA</h3>
+            <p class="helper-text">Para que la app pueda leer automáticamente las fotos de las planillas manuscritas, pegá acá tu API Key de Google Gemini (podés usar la misma clave que ya usás en tus otras apps).</p>
+            <form id="form-config-ai">
+              <div class="form-group">
+                <label for="cfg-gemini-key">Gemini API Key</label>
+                <div class="password-wrap">
+                  <input type="password" id="cfg-gemini-key" placeholder="AIzaSy...">
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-key">👁️</button>
+                </div>
+                <small class="field-hint" id="cfg-key-status"></small>
+              </div>
+              <div class="form-group">
+                <label for="cfg-gemini-model">Modelo de Gemini</label>
+                <select id="cfg-gemini-model">
+                  <option value="auto">Automático con respaldo inteligente (Recomendado)</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview (Alta precisión)</option>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+                  <option value="gemini-3.7-flash">gemini-3.7-flash</option>
+                  <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Rápido)</option>
+                </select>
+              </div>
+              <button type="submit" class="btn btn-primary">Guardar Clave IA</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Import / Export RRHH Data Card -->
+        <div class="panel" style="margin-top: 20px;">
+          <h3>📦 Respaldo e Importación de Datos RRHH</h3>
+          <p class="helper-text">Podés descargar una copia de tus datos de RRHH (categorías, escalas históricas, empleados, adelantos y liquidaciones) o importar un archivo <code>rrhh_data.json</code> (por ejemplo, el de tu entorno de prueba) para cargar todo de una sola vez.</p>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn btn-secondary" id="btn-rrhh-export-json">📤 Exportar Respaldo RRHH (.json)</button>
+            <input type="file" id="rrhh-import-file" accept=".json" hidden>
+            <button type="button" class="btn btn-warning" id="btn-rrhh-import-json">📥 Importar Datos RRHH (.json)</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Side-by-Side Photo vs Editable Planilla Comparison Modal -->
+  <div id="compare-modal" class="modal hidden" onclick="closeCompareModal()">
+    <div class="compare-modal-inner" onclick="event.stopPropagation()">
+      <div class="compare-modal-header">
+        <div>
+          <strong style="font-size:15px;">🔍 Verificación Lado a Lado: Foto Original vs. Planilla Editable</strong>
+          <div id="compare-totals-bar" class="compare-totals-bar"></div>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="zoomComparePhoto(-0.2)" title="Alejar foto">➖</button>
+          <span id="compare-zoom-label" class="badge badge-muted" style="min-width:52px; text-align:center;">100%</span>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="zoomComparePhoto(0.2)" title="Acercar foto">➕</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="resetComparePhotoView()" title="Ajustar foto al panel">Ajustar</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="rotatePhotoPreview()">↻ Rotar</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="closeCompareModal()">✓ Listo</button>
+        </div>
+      </div>
+      <div class="compare-modal-body">
+        <div class="compare-photo-pane" id="compare-photo-pane" title="Usá la rueda del mouse o los botones + / - para hacer zoom, y arrastrá para mover">
+          <img id="compare-photo-img" src="" alt="Foto original de la planilla" draggable="false">
+        </div>
+        <div class="compare-cal-pane">
+          <div id="planilla-calendar-modal" class="planilla-cal-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Zoom Modal -->
+  <div id="photo-modal" class="modal hidden" onclick="closePhotoModal()">
+    <div class="modal-inner" onclick="event.stopPropagation()">
+      <div class="modal-controls">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="rotatePhotoPreview()">↻ Rotar 90°</button>
+        <button type="button" class="modal-close-inline" onclick="closePhotoModal()">✕</button>
+      </div>
+      <img id="photo-modal-img" src="" alt="Planilla ampliada">
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <script src="/rrhh-module/app.js?v=1"></script>
+</body>
+</html>

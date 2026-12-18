@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="style.css?v=15">
+  <link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 
@@ -123,26 +123,26 @@
                 <svg class="category-chevron icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
               </button>
               <ul class="sidebar-submenu" id="submenu-mantenimiento">
-                <li class="module-mantenimiento">
+                <li class="module-mantenimiento" data-perm-module="mantenimiento" data-perm-submenu="esta_semana">
                   <a href="#" class="nav-item" data-screen="screen-esta-semana">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11zM7 10h5v5H7z"/></svg>
                     <span>Esta Semana</span>
                     <span id="nav-pending-badge" class="badge badge-accent hidden">0</span>
                   </a>
                 </li>
-                <li class="module-mantenimiento">
+                <li class="module-mantenimiento" data-perm-module="mantenimiento" data-perm-submenu="realizar">
                   <a href="#" class="nav-item" data-screen="screen-realizar">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     <span>Realizar Trabajo</span>
                   </a>
                 </li>
-                <li class="module-mantenimiento">
+                <li class="module-mantenimiento" data-perm-module="mantenimiento" data-perm-submenu="historial">
                   <a href="#" class="nav-item" data-screen="screen-historial-general" data-history-category="mantenimiento">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
                     <span>Historial Mantenimiento</span>
                   </a>
                 </li>
-                <li class="admin-only module-mantenimiento">
+                <li class="admin-only module-mantenimiento" data-perm-module="mantenimiento" data-perm-submenu="alta_maquina">
                   <a href="#" class="nav-item" data-screen="screen-alta-maquina">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                     <span>Alta de Máquina</span>
@@ -160,19 +160,19 @@
                 <svg class="category-chevron icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
               </button>
               <ul class="sidebar-submenu" id="submenu-calidad">
-                <li class="module-calidad">
+                <li class="module-calidad" data-perm-module="calidad" data-perm-submenu="alta_producto">
                   <a href="#" class="nav-item" data-screen="screen-alta-producto-calidad">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                     <span>Alta de Producto</span>
                   </a>
                 </li>
-                <li class="module-calidad">
+                <li class="module-calidad" data-perm-module="calidad" data-perm-submenu="registrar_control">
                   <a href="#" class="nav-item" data-screen="screen-registro-control-calidad">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
                     <span>Registrar Control</span>
                   </a>
                 </li>
-                <li class="module-calidad">
+                <li class="module-calidad" data-perm-module="calidad" data-perm-submenu="historial">
                   <a href="#" class="nav-item" data-screen="screen-historial-general" data-history-category="calidad">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
                     <span>Historial Calidad</span>
@@ -190,43 +190,43 @@
                 <svg class="category-chevron icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
               </button>
               <ul class="sidebar-submenu" id="submenu-produccion">
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="trabajo_en_curso">
                   <a href="javascript:void(0)" onclick="openProduccion('/operario')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/operario">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M3 13h4.5l2-6 4 12 2-6H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                     <span>Trabajo en curso</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="ordenes">
                   <a href="javascript:void(0)" onclick="openProduccion('/dashboard/ordenes')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/dashboard/ordenes">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
                     <span>Órdenes de Trabajo</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="gantt">
                   <a href="javascript:void(0)" onclick="openProduccion('/dashboard/gantt')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/dashboard/gantt">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h2v16H4V4zm4 4h8v3H8V8zm4 5h8v3h-8v-3z"/></svg>
                     <span>Gantt</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="articulos">
                   <a href="javascript:void(0)" onclick="openProduccion('/dashboard/articulos')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/dashboard/articulos">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z"/></svg>
                     <span>Artículos</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="turnos">
                   <a href="javascript:void(0)" onclick="openProduccion('/dashboard/turnos')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/dashboard/turnos">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
                     <span>Turnos</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="metricas">
                   <a href="javascript:void(0)" onclick="openProduccion('/dashboard/metricas')" class="nav-item" data-screen="screen-produccion-view" data-prod-path="/dashboard/metricas">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
                     <span>Métricas</span>
                   </a>
                 </li>
-                <li class="module-produccion">
+                <li class="module-produccion" data-perm-module="produccion" data-perm-submenu="tv">
                   <a href="javascript:void(0)" onclick="openProduccion('/tv', true)" class="nav-item">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
                     <span>Pantalla TV Planta ↗</span>
@@ -244,22 +244,70 @@
                 <svg class="category-chevron icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
               </button>
               <ul class="sidebar-submenu" id="submenu-auditoria">
-                <li class="module-auditoria">
+                <li class="module-auditoria" data-perm-module="auditoria" data-perm-submenu="orden_limpieza">
                   <a href="#" class="nav-item" data-screen="screen-orden-limpieza">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-9 14l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
                     <span>Orden y Limpieza</span>
                   </a>
                 </li>
-                <li class="module-auditoria">
+                <li class="module-auditoria" data-perm-module="auditoria" data-perm-submenu="gestionar_tareas">
                   <a href="#" class="nav-item" data-screen="screen-gestion-auditoria">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
                     <span>Gestionar Tareas</span>
                   </a>
                 </li>
-                <li class="module-auditoria">
+                <li class="module-auditoria" data-perm-module="auditoria" data-perm-submenu="historial">
                   <a href="#" class="nav-item" data-screen="screen-historial-general" data-history-category="auditoria">
                     <svg class="icon" viewBox="0 0 24 24"><path d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"/></svg>
                     <span>Historial Auditoría</span>
+                  </a>
+                </li>
+              </ul>
+            </li>
+
+            <!-- Categoría: RRHH (EXCLUSIVO ADMIN / LUCIANO) -->
+            <li class="sidebar-category rrhh-only hidden" data-category="rrhh">
+              <button type="button" class="sidebar-category-header" onclick="toggleSidebarCategory('rrhh')">
+                <span class="category-title">
+                  <span>RRHH</span>
+                </span>
+                <svg class="category-chevron icon" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+              </button>
+              <ul class="sidebar-submenu" id="submenu-rrhh">
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-resumen')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-resumen">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+                    <span>Resumen / Dashboard</span>
+                  </a>
+                </li>
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-liquidar')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-liquidar">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                    <span>Liquidar Sueldos</span>
+                  </a>
+                </li>
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-adelantos')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-adelantos">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+                    <span>Adelantos</span>
+                  </a>
+                </li>
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-empleados')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-empleados">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                    <span>Empleados</span>
+                  </a>
+                </li>
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-categorias')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-categorias">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 2l-5.5 9h11L12 2zm0 3.84L13.93 9h-3.87L12 5.84zM17.5 13c-2.49 0-4.5 2.01-4.5 4.5s2.01 4.5 4.5 4.5 4.5-2.01 4.5-4.5-2.01-4.5-4.5-4.5zm0 7c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5zM3 21.5h8v-8H3v8zm2-6h4v4H5v-4z"/></svg>
+                    <span>Categorías</span>
+                  </a>
+                </li>
+                <li class="rrhh-only hidden">
+                  <a href="javascript:void(0)" onclick="openRrhh('screen-config')" class="nav-item" data-screen="screen-rrhh-view" data-rrhh-screen="screen-config">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                    <span>Configuración RRHH</span>
                   </a>
                 </li>
               </ul>
@@ -332,6 +380,14 @@
               <p>Registro de orden y limpieza por puestos de trabajo.</p>
             </div>
 
+            <div class="menu-card rrhh-only hidden" onclick="openRrhh('screen-resumen')">
+              <div class="card-icon" style="background: rgba(16, 185, 129, 0.14); color: #10b981;">
+                <svg class="icon-lg" viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
+              </div>
+              <h3>RRHH</h3>
+              <p>Liquidación de sueldos, lectura de planillas con IA, adelantos y recibos PDF.</p>
+            </div>
+
             <div class="menu-card admin-only" onclick="showScreen('screen-usuarios')">
               <div class="card-icon" style="background: rgba(230, 126, 34, 0.1); color: #e67e22;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 1.3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
@@ -355,7 +411,7 @@
           </div>
 
           <div class="menu-grid">
-            <div class="menu-card" onclick="showScreen('screen-esta-semana')">
+            <div class="menu-card" data-perm-module="mantenimiento" data-perm-submenu="esta_semana" onclick="showScreen('screen-esta-semana')">
               <h3>Esta Semana</h3>
               <p>Tareas pendientes y atrasadas programadas para esta semana.</p>
               <div style="margin-top: 10px;">
@@ -363,17 +419,17 @@
               </div>
             </div>
 
-            <div class="menu-card" onclick="showScreen('screen-realizar')">
+            <div class="menu-card" data-perm-module="mantenimiento" data-perm-submenu="realizar" onclick="showScreen('screen-realizar')">
               <h3>Realizar Trabajo</h3>
               <p>Ejecutar controles periódicos, preventivos y correctivos por máquina.</p>
             </div>
 
-            <div class="menu-card" id="menu-card-historial-mantenimiento">
+            <div class="menu-card" data-perm-module="mantenimiento" data-perm-submenu="historial" id="menu-card-historial-mantenimiento">
               <h3>Historial Mantenimiento</h3>
               <p>Consultar y filtrar el registro histórico de actividades de máquinas.</p>
             </div>
 
-            <div class="menu-card admin-only" onclick="showScreen('screen-alta-maquina')">
+            <div class="menu-card admin-only" data-perm-module="mantenimiento" data-perm-submenu="alta_maquina" onclick="showScreen('screen-alta-maquina')">
               <h3>Alta de Máquina</h3>
               <p>Registrar nuevas máquinas y configurar sus pautas de mantenimiento.</p>
             </div>
@@ -393,15 +449,15 @@
           </div>
 
           <div class="menu-grid">
-            <div class="menu-card" onclick="showScreen('screen-alta-producto-calidad')">
+            <div class="menu-card" data-perm-module="calidad" data-perm-submenu="alta_producto" onclick="showScreen('screen-alta-producto-calidad')">
               <h3>Alta de Producto</h3>
               <p>Dar de alta nuevos productos o traer un producto existente para modificar sus cotas, especificaciones, fotos o planos PDF.</p>
             </div>
-            <div class="menu-card" onclick="showScreen('screen-registro-control-calidad')">
+            <div class="menu-card" data-perm-module="calidad" data-perm-submenu="registrar_control" onclick="showScreen('screen-registro-control-calidad')">
               <h3>Registrar Control</h3>
               <p>Filtrar por cliente y producto para realizar el control de calidad de todas sus especificaciones configuradas.</p>
             </div>
-            <div class="menu-card" id="menu-card-historial-calidad">
+            <div class="menu-card" data-perm-module="calidad" data-perm-submenu="historial" id="menu-card-historial-calidad">
               <h3>Historial Calidad</h3>
               <p>Consultar y filtrar el registro histórico de controles de calidad.</p>
             </div>
@@ -421,7 +477,7 @@
           </div>
 
           <div class="menu-grid">
-            <div class="menu-card" onclick="openProduccion('/operario')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="trabajo_en_curso" onclick="openProduccion('/operario')">
               <div class="card-icon" style="background: rgba(41, 128, 185, 0.1); color: #2980b9;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M3 13h4.5l2-6 4 12 2-6H21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
@@ -429,7 +485,7 @@
               <p>Pausar, reanudar y finalizar la orden en línea de producción.</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/dashboard/ordenes')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="ordenes" onclick="openProduccion('/dashboard/ordenes')">
               <div class="card-icon" style="background: rgba(52, 152, 219, 0.1); color: #3498db;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
               </div>
@@ -437,7 +493,7 @@
               <p>Listado de OTs, carga de nuevas y su estado.</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/dashboard/gantt')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="gantt" onclick="openProduccion('/dashboard/gantt')">
               <div class="card-icon" style="background: rgba(39, 174, 96, 0.1); color: #27ae60;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M4 4h2v16H4V4zm4 4h8v3H8V8zm4 5h8v3h-8v-3z"/></svg>
               </div>
@@ -445,7 +501,7 @@
               <p>Diagrama de OTs en una regla de tiempo continua.</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/tv', true)">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="tv" onclick="openProduccion('/tv', true)">
               <div class="card-icon" style="background: rgba(142, 68, 173, 0.1); color: #8e44ad;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
               </div>
@@ -453,7 +509,7 @@
               <p>Vista fullscreen para el televisor sobre la línea ↗</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/dashboard/articulos')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="articulos" onclick="openProduccion('/dashboard/articulos')">
               <div class="card-icon" style="background: rgba(230, 126, 34, 0.1); color: #e67e22;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8 4c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm6 12H6v-1.4c0-2 4-3.1 6-3.1s6 1.1 6 3.1V18z"/></svg>
               </div>
@@ -461,7 +517,7 @@
               <p>Catálogo de piezas e importación desde CSV.</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/dashboard/turnos')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="turnos" onclick="openProduccion('/dashboard/turnos')">
               <div class="card-icon" style="background: rgba(241, 193, 3, 0.1); color: #f1c103;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
               </div>
@@ -469,7 +525,7 @@
               <p>Configurar horarios de los turnos de la planta.</p>
             </div>
 
-            <div class="menu-card" onclick="openProduccion('/dashboard/metricas')">
+            <div class="menu-card" data-perm-module="produccion" data-perm-submenu="metricas" onclick="openProduccion('/dashboard/metricas')">
               <div class="card-icon" style="background: rgba(231, 76, 60, 0.1); color: #e74c3c;">
                 <svg class="icon-lg" viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
               </div>
@@ -513,6 +569,30 @@
           </div>
         </section>
 
+        <!-- SCREEN: RRHH EMBEBIDO (EXCLUSIVO ADMIN / LUCIANO) -->
+        <section id="screen-rrhh-view" class="content-screen">
+          <div class="produccion-toolbar">
+            <div class="produccion-toolbar-left">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="showScreen('screen-menu-principal')">
+                ← Menú Principal
+              </button>
+              <div class="produccion-toolbar-title">
+                <span style="color: var(--primary-color);">RRHH ›</span>
+                <span id="rrhh-tool-title">Resumen / Dashboard</span>
+              </div>
+            </div>
+            <div class="produccion-toolbar-actions">
+              <button type="button" class="produccion-toolbar-btn" onclick="reloadRrhhFrame()" title="Recargar RRHH">
+                <svg style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+                <span>Recargar</span>
+              </button>
+            </div>
+          </div>
+          <div id="rrhh-frame-container" style="flex: 1; width: 100%; position: relative; background: #0b0f19;">
+            <iframe id="rrhh-iframe" src="about:blank" style="width: 100%; height: 100%; border: none; display: block;"></iframe>
+          </div>
+        </section>
+
         <!-- SCREEN: MENU AUDITORIA -->
         <section id="screen-menu-auditoria" class="content-screen">
           <div class="screen-header" style="flex-direction: column; align-items: flex-start; gap: 10px;">
@@ -526,15 +606,15 @@
           </div>
 
           <div class="menu-grid">
-            <div class="menu-card" onclick="showScreen('screen-orden-limpieza')">
+            <div class="menu-card" data-perm-module="auditoria" data-perm-submenu="orden_limpieza" onclick="showScreen('screen-orden-limpieza')">
               <h3>Orden y Limpieza</h3>
               <p>Auditoría de 5S en puestos de trabajo, vestuarios y áreas generales.</p>
             </div>
-            <div class="menu-card" id="menu-card-historial-auditoria">
+            <div class="menu-card" data-perm-module="auditoria" data-perm-submenu="historial" id="menu-card-historial-auditoria">
               <h3>Historial Auditoría</h3>
               <p>Consultar y filtrar el registro histórico de auditorías 5S.</p>
             </div>
-            <div class="menu-card" onclick="showScreen('screen-gestion-auditoria')">
+            <div class="menu-card" data-perm-module="auditoria" data-perm-submenu="gestionar_tareas" onclick="showScreen('screen-gestion-auditoria')">
               <h3>Gestionar Tareas de Auditoría</h3>
               <p>Crear, modificar o eliminar puestos y tareas a auditar en la planta.</p>
             </div>
@@ -929,21 +1009,8 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label style="margin-bottom: 8px; display: block; font-weight: bold;">Permisos de Acceso</label>
-                  <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="new-perm-mantenimiento" checked style="width: 16px; height: 16px; margin: 0;"> Mantenimiento
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="new-perm-calidad" checked style="width: 16px; height: 16px; margin: 0;"> Calidad
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="new-perm-produccion" checked style="width: 16px; height: 16px; margin: 0;"> Producción
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="new-perm-auditoria" checked style="width: 16px; height: 16px; margin: 0;"> Auditoría
-                    </label>
-                  </div>
+                  <label style="margin-bottom: 8px; display: block; font-weight: bold;">Permisos de Acceso (por módulo y submenú)</label>
+                  <div id="new-permissions-tree" class="permissions-tree"></div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Crear Usuario</button>
               </form>
@@ -976,21 +1043,8 @@
                   </select>
                 </div>
                 <div class="form-group">
-                  <label style="margin-bottom: 8px; display: block; font-weight: bold;">Permisos de Acceso</label>
-                  <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="edit-perm-mantenimiento" checked style="width: 16px; height: 16px; margin: 0;"> Mantenimiento
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="edit-perm-calidad" checked style="width: 16px; height: 16px; margin: 0;"> Calidad
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="edit-perm-produccion" checked style="width: 16px; height: 16px; margin: 0;"> Producción
-                    </label>
-                    <label style="display: flex; align-items: center; gap: 8px; font-weight: normal; cursor: pointer;">
-                      <input type="checkbox" id="edit-perm-auditoria" checked style="width: 16px; height: 16px; margin: 0;"> Auditoría
-                    </label>
-                  </div>
+                  <label style="margin-bottom: 8px; display: block; font-weight: bold;">Permisos de Acceso (por módulo y submenú)</label>
+                  <div id="edit-permissions-tree" class="permissions-tree"></div>
                 </div>
                 <button type="submit" class="btn btn-primary btn-block" style="margin-top: 15px;">Guardar Cambios</button>
               </form>
@@ -1476,6 +1530,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=14"></script>
+  <script src="app.js?v=15"></script>
 </body>
 </html>

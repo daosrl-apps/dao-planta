@@ -1775,8 +1775,9 @@ label {
   border-color: rgba(241, 193, 3, 0.3) !important;
 }
 
-/* Pantalla de Producción Embebida Directa */
-#screen-produccion-view {
+/* Pantalla de Producción y RRHH Embebida Directa */
+#screen-produccion-view,
+#screen-rrhh-view {
   max-width: none !important;
   width: 100% !important;
   height: calc(100vh - 72px) !important;
@@ -1785,9 +1786,86 @@ label {
   position: relative;
 }
 
-#screen-produccion-view.active {
+#screen-produccion-view.active,
+#screen-rrhh-view.active {
   display: flex !important;
   flex-direction: column !important;
+}
+
+/* Árbol de permisos granulares (Módulo + Submenús) */
+.permissions-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.perm-module-box {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.perm-module-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.perm-module-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  margin: 0;
+}
+
+.perm-module-label input[type="checkbox"],
+.perm-submenu-item input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary-color);
+  cursor: pointer;
+}
+
+.perm-submenus-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+  margin-top: 9px;
+  padding-top: 8px;
+  padding-left: 22px;
+  border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.perm-submenus-list.disabled-group {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.perm-submenu-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+  cursor: pointer;
+  margin: 0;
+}
+
+.perm-submenu-item:hover {
+  color: var(--text-main);
+}
+
+@media (max-width: 520px) {
+  .perm-submenus-list {
+    grid-template-columns: 1fr;
+  }
 }
 
 .app-content.embedded-active {
@@ -1860,7 +1938,8 @@ label {
     grid-template-areas: "content" !important;
   }
 
-  body.produccion-embedded-active #screen-produccion-view {
+  body.produccion-embedded-active #screen-produccion-view,
+  body.produccion-embedded-active #screen-rrhh-view {
     height: 100dvh !important;
   }
 

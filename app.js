@@ -306,13 +306,29 @@ function initAppInfo() {
 }
 
 function checkExistingSession() {
-  const session = sessionStorage.getItem('dao_user');
-  if (session) {
-    const user = JSON.parse(session);
-    loginUser(user);
-  } else {
-    showScreen('screen-login');
-  }
+  fetch('/api/me')
+    .then(r => r.json())
+    .then(me => {
+      if (me && me.authenticated) {
+        loginUser({ username: me.username, role: me.role, permissions: me.permissions });
+        return;
+      }
+      const cached = sessionStorage.getItem('dao_user');
+      if (cached) {
+        const user = JSON.parse(cached);
+        loginUser(user);
+      } else {
+        showScreen('screen-login');
+      }
+    })
+    .catch(() => {
+      const cached = sessionStorage.getItem('dao_user');
+      if (cached) {
+        loginUser(JSON.parse(cached));
+      } else {
+        showScreen('screen-login');
+      }
+    });
 }
 
 function toggleSidebarCategory(categoryName, forceState) {
@@ -340,7 +356,7 @@ function showScreen(screenId) {
   // Toggle embedded-active class on main content container and body (for mobile header collapse)
   const mainContent = document.querySelector('.app-content');
   if (mainContent) {
-    if (screenId === 'screen-produccion-view') {
+    if (screenId === 'screen-produccion-view' || screenId === 'screen-rrhh-view') {
       mainContent.classList.add('embedded-active');
       document.body.classList.add('produccion-embedded-active');
     } else {
@@ -363,6 +379,13 @@ function showScreen(screenId) {
       } else if (screenId === 'screen-produccion-view') {
         const elProdPath = el.getAttribute('data-prod-path');
         if (elProdPath === state.currentProduccionPath) {
+          el.classList.add('active');
+        } else {
+          el.classList.remove('active');
+        }
+      } else if (screenId === 'screen-rrhh-view') {
+        const elRrhh = el.getAttribute('data-rrhh-screen');
+        if (elRrhh === state.currentRrhhScreen) {
           el.classList.add('active');
         } else {
           el.classList.remove('active');
@@ -421,6 +444,71 @@ function showScreen(screenId) {
   }
 }
 
+const MODULE_SUBMENUS = {
+  mantenimiento: {
+    label: 'Mantenimiento',
+    color: '#f1c103',
+    bg: 'rgba(241,193,3,0.15)',
+    items: [
+      { key: 'esta_semana', label: 'Esta Semana' },
+      { key: 'realizar', label: 'Realizar Trabajo' },
+      { key: 'historial', label: 'Historial Mantenimiento' },
+      { key: 'alta_maquina', label: 'Alta de Máquina (Admin)' }
+    ]
+  },
+  calidad: {
+    label: 'Calidad',
+    color: '#27ae60',
+    bg: 'rgba(39,174,96,0.15)',
+    items: [
+      { key: 'alta_producto', label: 'Alta de Producto' },
+      { key: 'registrar_control', label: 'Registrar Control' },
+      { key: 'historial', label: 'Historial Calidad' }
+    ]
+  },
+  produccion: {
+    label: 'Producción',
+    color: '#2980b9',
+    bg: 'rgba(41,128,185,0.15)',
+    items: [
+      { key: 'trabajo_en_curso', label: 'Trabajo en curso' },
+      { key: 'ordenes', label: 'Órdenes de Trabajo' },
+      { key: 'gantt', label: 'Gantt' },
+      { key: 'articulos', label: 'Artículos' },
+      { key: 'turnos', label: 'Turnos' },
+      { key: 'metricas', label: 'Métricas' },
+      { key: 'tv', label: 'Pantalla TV Planta' }
+    ]
+  },
+  auditoria: {
+    label: 'Auditoría',
+    color: '#9b59b2',
+    bg: 'rgba(155,89,182,0.15)',
+    items: [
+      { key: 'orden_limpieza', label: 'Orden y Limpieza' },
+      { key: 'gestionar_tareas', label: 'Gestionar Tareas' },
+      { key: 'historial', label: 'Historial Auditoría' }
+    ]
+  }
+};
+
+function isRrhhAuthorizedUser(user) {
+  if (!user || !user.username) return false;
+  const uname = String(user.username).trim().toLowerCase();
+  return uname === 'admin' || uname === 'luciano';
+}
+
+function hasSubmenuAccess(user, mod, subKey) {
+  if (!user) return false;
+  if (user.role === 'admin') return true;
+  const perms = user.permissions || {};
+  if (perms[mod] === false) return false;
+  if (perms.submenus && perms.submenus[mod] && perms.submenus[mod][subKey] !== undefined) {
+    return perms.submenus[mod][subKey] !== false;
+  }
+  return true;
+}
+
 function loginUser(user) {
   state.currentUser = user;
   sessionStorage.setItem('dao_user', JSON.stringify(user));
@@ -438,7 +526,17 @@ function loginUser(user) {
     document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
   }
 
-  // Control visibility of modules based on granular permissions
+  // Show / Hide RRHH exclusively for admin & luciano
+  const canRrhh = isRrhhAuthorizedUser(user);
+  document.querySelectorAll('.rrhh-only').forEach(el => {
+    if (canRrhh) {
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+
+  // Control visibility of modules based on granular permissions (module + submenu)
   const permissions = user.permissions || {
     mantenimiento: true,
     calidad: true,
@@ -448,7 +546,9 @@ function loginUser(user) {
 
   const modules = ['mantenimiento', 'calidad', 'produccion', 'auditoria'];
   modules.forEach(mod => {
-    const hasAccess = user.role === 'admin' || permissions[mod] !== false;
+    const modDef = MODULE_SUBMENUS[mod];
+    const anySubAllowed = modDef.items.some(item => hasSubmenuAccess(user, mod, item.key));
+    const hasAccess = user.role === 'admin' || (permissions[mod] !== false && anySubAllowed);
     document.querySelectorAll(`.module-${mod}`).forEach(el => {
       if (hasAccess) {
         if (el.classList.contains('admin-only') && user.role !== 'admin') {
@@ -460,6 +560,21 @@ function loginUser(user) {
         el.classList.add('hidden');
       }
     });
+  });
+
+  // Control visibility of individual submenus (sidebar items + module menu cards)
+  document.querySelectorAll('[data-perm-module][data-perm-submenu]').forEach(el => {
+    const mod = el.getAttribute('data-perm-module');
+    const sub = el.getAttribute('data-perm-submenu');
+    if (el.classList.contains('admin-only') && user.role !== 'admin') {
+      el.classList.add('hidden');
+      return;
+    }
+    if (hasSubmenuAccess(user, mod, sub)) {
+      el.classList.remove('hidden');
+    } else {
+      el.classList.add('hidden');
+    }
   });
 
   // Sincronizar sesión de Producción de fondo (SSO transparente)
@@ -565,8 +680,69 @@ function openCurrentToolExternal() {
 }
 window.openCurrentToolExternal = openCurrentToolExternal;
 
+// --- RRHH EMBEDDED NAVIGATION (EXCLUSIVO ADMIN / LUCIANO) ---
+const RRHH_TITLES = {
+  'screen-resumen': 'Resumen / Dashboard',
+  'screen-liquidar': 'Liquidar Sueldos',
+  'screen-adelantos': 'Adelantos',
+  'screen-empleados': 'Empleados',
+  'screen-categorias': 'Categorías',
+  'screen-config': 'Configuración RRHH'
+};
+
+async function openRrhh(targetScreen = 'screen-resumen') {
+  if (!isRrhhAuthorizedUser(state.currentUser)) {
+    alert('Acceso restringido exclusivamente a Administrador / Luciano.');
+    return;
+  }
+  try {
+    const me = await fetch('/api/me').then(r => r.json());
+    if (!me || !me.authenticated) {
+      alert('Por seguridad, volvé a iniciar sesión con tu usuario para activar el módulo RRHH.');
+      logoutUser();
+      return;
+    }
+  } catch (e) {}
+  state.currentRrhhScreen = targetScreen;
+  const titleEl = document.getElementById('rrhh-tool-title');
+  if (titleEl) {
+    titleEl.textContent = RRHH_TITLES[targetScreen] || 'RRHH';
+  }
+
+  const iframe = document.getElementById('rrhh-iframe');
+  if (iframe) {
+    const targetUrl = `/rrhh-module/?embedded=1&screen=${encodeURIComponent(targetScreen)}`;
+    const isLoaded = iframe.src && iframe.src.includes('/rrhh-module/');
+    if (isLoaded && iframe.contentWindow) {
+      try {
+        iframe.contentWindow.postMessage({ type: 'rrhh-switch-screen', screen: targetScreen }, window.location.origin);
+      } catch (e) {
+        iframe.src = targetUrl;
+      }
+    } else {
+      iframe.src = targetUrl;
+    }
+  }
+
+  toggleSidebarCategory('rrhh', true);
+  showScreen('screen-rrhh-view');
+}
+window.openRrhh = openRrhh;
+
+function reloadRrhhFrame() {
+  const iframe = document.getElementById('rrhh-iframe');
+  if (iframe) {
+    const scr = state.currentRrhhScreen || 'screen-resumen';
+    iframe.src = `/rrhh-module/?embedded=1&screen=${encodeURIComponent(scr)}&_t=${Date.now()}`;
+  }
+}
+window.reloadRrhhFrame = reloadRrhhFrame;
+
 function logoutUser() {
+  fetch('/api/logout', { method: 'POST' }).catch(() => {});
   fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  const rrhhFrame = document.getElementById('rrhh-iframe');
+  if (rrhhFrame) rrhhFrame.src = 'about:blank';
   state.currentUser = null;
   sessionStorage.removeItem('dao_user');
   document.getElementById('app-shell').classList.add('hidden');
@@ -1518,8 +1694,96 @@ function handleSaveMachine(e) {
   });
 }
 
-// --- GESTION USUARIOS SCREEN ---
+// --- GESTION USUARIOS SCREEN (WITH GRANULAR SUBMENU PERMISSIONS) ---
+function renderPermissionsTree(containerId, prefix, perms = null) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const p = perms || {
+    mantenimiento: true,
+    calidad: true,
+    produccion: true,
+    auditoria: true,
+    submenus: {}
+  };
+  const subs = p.submenus || {};
+
+  container.innerHTML = Object.entries(MODULE_SUBMENUS).map(([modKey, modDef]) => {
+    const modChecked = p[modKey] !== false;
+    const modSubs = subs[modKey] || {};
+    const subItemsHtml = modDef.items.map(item => {
+      const subChecked = modChecked && (modSubs[item.key] !== false);
+      return `
+        <label class="perm-submenu-item">
+          <input type="checkbox" id="${prefix}-sub-${modKey}-${item.key}" data-parent-mod="${modKey}" data-sub-key="${item.key}" ${subChecked ? 'checked' : ''}>
+          <span>${item.label}</span>
+        </label>
+      `;
+    }).join('');
+
+    return `
+      <div class="perm-module-box">
+        <div class="perm-module-header">
+          <label class="perm-module-label">
+            <input type="checkbox" id="${prefix}-perm-${modKey}" data-mod-toggle="${modKey}" ${modChecked ? 'checked' : ''}>
+            <span style="color:${modDef.color};">${modDef.label}</span>
+          </label>
+        </div>
+        <div class="perm-submenus-list ${modChecked ? '' : 'disabled-group'}" id="${prefix}-sublist-${modKey}">
+          ${subItemsHtml}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Bind module <-> submenu sync events
+  Object.keys(MODULE_SUBMENUS).forEach(modKey => {
+    const modCb = document.getElementById(`${prefix}-perm-${modKey}`);
+    const subList = document.getElementById(`${prefix}-sublist-${modKey}`);
+    const subCbs = Array.from(subList.querySelectorAll('input[type="checkbox"]'));
+
+    modCb.addEventListener('change', () => {
+      const checked = modCb.checked;
+      subList.classList.toggle('disabled-group', !checked);
+      subCbs.forEach(cb => { cb.checked = checked; });
+    });
+
+    subCbs.forEach(cb => {
+      cb.addEventListener('change', () => {
+        const anyChecked = subCbs.some(x => x.checked);
+        if (!anyChecked) {
+          modCb.checked = false;
+          subList.classList.add('disabled-group');
+        } else {
+          modCb.checked = true;
+          subList.classList.remove('disabled-group');
+        }
+      });
+    });
+  });
+}
+
+function readPermissionsTree(prefix) {
+  const permissions = { submenus: {} };
+  Object.entries(MODULE_SUBMENUS).forEach(([modKey, modDef]) => {
+    const modCb = document.getElementById(`${prefix}-perm-${modKey}`);
+    const modChecked = modCb ? modCb.checked : true;
+    const subMap = {};
+    let anySubChecked = false;
+    modDef.items.forEach(item => {
+      const scb = document.getElementById(`${prefix}-sub-${modKey}-${item.key}`);
+      const val = modChecked && (scb ? scb.checked : true);
+      subMap[item.key] = val;
+      if (val) anySubChecked = true;
+    });
+    permissions[modKey] = modChecked && anySubChecked;
+    permissions.submenus[modKey] = subMap;
+  });
+  return permissions;
+}
+
 function loadUsuariosScreen() {
+  renderPermissionsTree('new-permissions-tree', 'new', null);
   const tbody = document.getElementById('user-list-tbody');
   tbody.innerHTML = '';
 
@@ -1529,11 +1793,25 @@ function loadUsuariosScreen() {
       const isSelf = u.username === state.currentUser.username;
       
       const perms = u.permissions || { mantenimiento: true, calidad: true, produccion: true, auditoria: true };
+      const subs = perms.submenus || {};
       const permBadges = [];
-      if (perms.mantenimiento !== false) permBadges.push('<span class="badge" style="background:rgba(241,193,3,0.15);color:#f1c103;font-size:11px;">Mantenimiento</span>');
-      if (perms.calidad !== false) permBadges.push('<span class="badge" style="background:rgba(39,174,96,0.15);color:#27ae60;font-size:11px;">Calidad</span>');
-      if (perms.produccion !== false) permBadges.push('<span class="badge" style="background:rgba(41,128,185,0.15);color:#2980b9;font-size:11px;">Producción</span>');
-      if (perms.auditoria !== false) permBadges.push('<span class="badge" style="background:rgba(155,89,182,0.15);color:#9b59b2;font-size:11px;">Auditoría</span>');
+
+      Object.entries(MODULE_SUBMENUS).forEach(([modKey, modDef]) => {
+        if (perms[modKey] === false) return;
+        const modSubs = subs[modKey] || {};
+        const allowedItems = modDef.items.filter(it => u.role === 'admin' || modSubs[it.key] !== false);
+        if (allowedItems.length === 0) return;
+        const isPartial = allowedItems.length < modDef.items.length;
+        const countLabel = isPartial ? ` (${allowedItems.length}/${modDef.items.length})` : '';
+        const tooltip = isPartial ? `Submenús: ${allowedItems.map(i => i.label).join(', ')}` : 'Acceso completo al módulo';
+        permBadges.push(
+          `<span class="badge" title="${tooltip}" style="background:${modDef.bg};color:${modDef.color};font-size:11px;">${modDef.label}${countLabel}</span>`
+        );
+      });
+
+      if (isRrhhAuthorizedUser(u)) {
+        permBadges.push('<span class="badge" style="background:rgba(16,185,129,0.18);color:#10b981;font-size:11px;">RRHH (Exclusivo)</span>');
+      }
 
       row.innerHTML = `
         <td data-label="Usuario"><strong>${u.username}</strong></td>
@@ -1574,13 +1852,7 @@ function handleCreateUser(e) {
   const username = document.getElementById('new-username').value.trim().toLowerCase();
   const password = document.getElementById('new-password').value;
   const role = document.getElementById('new-role').value;
-  
-  const permissions = {
-    mantenimiento: document.getElementById('new-perm-mantenimiento').checked,
-    calidad: document.getElementById('new-perm-calidad').checked,
-    produccion: document.getElementById('new-perm-produccion').checked,
-    auditoria: document.getElementById('new-perm-auditoria').checked
-  };
+  const permissions = readPermissionsTree('new');
 
   if (!username || !password) return;
 
@@ -1606,13 +1878,10 @@ function openEditUser(user) {
     mantenimiento: true,
     calidad: true,
     produccion: true,
-    auditoria: true
+    auditoria: true,
+    submenus: {}
   };
-  
-  document.getElementById('edit-perm-mantenimiento').checked = perms.mantenimiento !== false;
-  document.getElementById('edit-perm-calidad').checked = perms.calidad !== false;
-  document.getElementById('edit-perm-produccion').checked = perms.produccion !== false;
-  document.getElementById('edit-perm-auditoria').checked = perms.auditoria !== false;
+  renderPermissionsTree('edit-permissions-tree', 'edit', perms);
 }
 
 function cancelEditUser() {
@@ -1626,13 +1895,7 @@ function handleEditUser(e) {
   const username = document.getElementById('edit-username').value;
   const password = document.getElementById('edit-password').value;
   const role = document.getElementById('edit-role').value;
-  
-  const permissions = {
-    mantenimiento: document.getElementById('edit-perm-mantenimiento').checked,
-    calidad: document.getElementById('edit-perm-calidad').checked,
-    produccion: document.getElementById('edit-perm-produccion').checked,
-    auditoria: document.getElementById('edit-perm-auditoria').checked
-  };
+  const permissions = readPermissionsTree('edit');
   
   API.updateUser(username, password, role, permissions).then(() => {
     showToast(`Usuario "${username}" actualizado exitosamente.`);

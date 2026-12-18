@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dao-planta-v15';
+const CACHE_NAME = 'dao-planta-v16';
 const ASSETS = [
   './',
   './index.html',
@@ -31,8 +31,8 @@ self.addEventListener('activate', (e) => {
 });
 
 self.addEventListener('fetch', (e) => {
-  // We only intercept requests for our own assets (same origin) and exclude API calls
-  const isApi = e.request.url.includes('/api/');
+  // Exclude API calls and restricted RRHH module from SW cache
+  const isApi = e.request.url.includes('/api/') || e.request.url.includes('/rrhh-module/');
   if (e.request.method === 'GET' && !isApi) {
     e.respondWith(
       fetch(e.request)
