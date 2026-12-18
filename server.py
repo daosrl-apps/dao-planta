@@ -1,10 +1,16 @@
 import os
 import json
 import uuid
+import errno
 import shutil
 import threading
 from flask import Flask, request, jsonify, send_from_directory, session, redirect
 from rrhh_routes import create_rrhh_blueprint, ensure_rrhh_schema
+
+try:
+    import fcntl
+except ImportError:
+    fcntl = None
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 app = Flask(__name__, static_folder=BASE_DIR)
@@ -135,7 +141,11 @@ def init_demo_database():
         json.dump(demo_data, f, indent=4, ensure_ascii=False)
     return demo_data
 
-# Preseed data if not exists (thread-safe + atomic writes + automatic backup; NEVER wipes existing Datos.json)
+def _get_backup_filepath(file_path):
+    base_name = os.path.basename(file_path)
+    return os.path.join(UPLOAD_FOLDER, f".{base_name}.bak")
+
+# Preseed data if not exists (thread-safe + Docker bind-mount safe + automatic backup; NEVER wipes existing Datos.json)
 def load_data():
     with DATA_LOCK:
         file_path = get_data_filepath()
@@ -159,9 +169,14 @@ def load_data():
                 save_data(default_data)
             return default_data
 
-        bak_path = file_path + ".bak"
+        bak_path = _get_backup_filepath(file_path)
         try:
             with open(file_path, "r", encoding="utf-8") as f:
+                if fcntl is not None:
+                    try:
+                        fcntl.flock(f.fileno(), fcntl.LOCK_SH)
+                    except Exception:
+                        pass
                 data = json.load(f)
         except Exception as read_err:
             # NEVER overwrite production Datos.json with empty defaults; try backup first
@@ -193,18 +208,44 @@ def save_data(data):
     with DATA_LOCK:
         file_path = get_data_filepath()
         serialized = json.dumps(data, indent=4, ensure_ascii=False)
-        bak_path = file_path + ".bak"
+        bak_path = _get_backup_filepath(file_path)
         if os.path.exists(file_path) and os.path.getsize(file_path) > 0:
             try:
+                os.makedirs(UPLOAD_FOLDER, exist_ok=True)
                 shutil.copy2(file_path, bak_path)
             except Exception:
                 pass
+
         tmp_path = f"{file_path}.{uuid.uuid4().hex}.tmp"
-        with open(tmp_path, "w", encoding="utf-8") as f:
-            f.write(serialized)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_path, file_path)
+        try:
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                f.write(serialized)
+                f.flush()
+                os.fsync(f.fileno())
+            os.replace(tmp_path, file_path)
+        except OSError as exc:
+            # Clean up temp file if created
+            try:
+                if os.path.exists(tmp_path):
+                    os.remove(tmp_path)
+            except Exception:
+                pass
+            # Docker single-file bind mounts (./Datos.json:/app/Datos.json) cannot be rename()/os.replace()'d (EBUSY/EXDEV).
+            # Fall back safely to locked in-place write.
+            if exc.errno in (errno.EBUSY, errno.EXDEV, errno.EPERM, errno.EACCES):
+                with open(file_path, "r+", encoding="utf-8") as f:
+                    if fcntl is not None:
+                        try:
+                            fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+                        except Exception:
+                            pass
+                    f.seek(0)
+                    f.write(serialized)
+                    f.truncate()
+                    f.flush()
+                    os.fsync(f.fileno())
+            else:
+                raise
 
 # Register RRHH Blueprint (exclusive access for admin / luciano)
 app.register_blueprint(
