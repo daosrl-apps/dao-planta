@@ -1156,6 +1156,10 @@ function buildPlanillaCalendarHtml() {
               <button type="button" class="cal-pill ${d.pagado_efectivo ? 'active-pagado' : 'unpaid-warn'}" onclick="toggleDiaBool(${idx}, 'pagado_efectivo')" title="Marcar si ya se pagó en efectivo (P)">
                 ${d.pagado_efectivo ? '✓ Pagado (P)' : 'Sin pagar'}
               </button>
+              <div class="cal-hs-row">
+                <span class="cal-hs-label">HS</span>
+                <input type="number" step="0.5" min="0" class="cal-hs-input ${hsVal > 0 ? 'has-hs' : ''}" value="${hsVal > 0 ? hsVal : ''}" placeholder="" oninput="updateDiaHoras(${idx}, this)">
+              </div>
             ` : ''}
             ${confirmBoxHtml}
           </div>
@@ -1249,6 +1253,11 @@ function openCompareModal() {
   resetComparePhotoView();
   modal.classList.remove('hidden');
   renderAllPlanillaCalendars();
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'rrhh-fullscreen', active: true }, window.location.origin);
+    }
+  } catch (_) {}
 }
 
 function zoomComparePhoto(delta) {
@@ -1271,6 +1280,11 @@ function resetComparePhotoView() {
 function closeCompareModal() {
   document.getElementById('compare-modal').classList.add('hidden');
   renderAllPlanillaCalendars();
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'rrhh-fullscreen', active: false }, window.location.origin);
+    }
+  } catch (_) {}
 }
 
 function renderScannerSectionFromState(scanMeta = null) {

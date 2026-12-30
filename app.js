@@ -353,6 +353,10 @@ function showScreen(screenId) {
     targetEl.classList.add('active');
   }
 
+  if (screenId !== 'screen-rrhh-view') {
+    document.body.classList.remove('rrhh-fullscreen-active');
+  }
+
   // Toggle embedded-active class on main content container and body (for mobile header collapse)
   const mainContent = document.querySelector('.app-content');
   if (mainContent) {
@@ -3450,10 +3454,22 @@ function setupEventListeners() {
     });
   });
 
-  // Mobile Menu Button Toggle
+  // Menu Button Toggle (Desktop collapse + Mobile drawer)
   document.getElementById('sidebar-toggle').addEventListener('click', () => {
-    document.getElementById('app-sidebar').classList.add('drawer-open');
-    document.getElementById('sidebar-backdrop').classList.add('active');
+    if (window.innerWidth <= 992) {
+      document.getElementById('app-sidebar').classList.toggle('drawer-open');
+      document.getElementById('sidebar-backdrop').classList.toggle('active');
+    } else {
+      document.body.classList.toggle('sidebar-collapsed');
+    }
+  });
+
+  // Listen for fullscreen toggle requests from embedded RRHH module (e.g. Side-by-Side Comparison Modal)
+  window.addEventListener('message', event => {
+    if (event.origin !== window.location.origin) return;
+    if (event.data && event.data.type === 'rrhh-fullscreen') {
+      document.body.classList.toggle('rrhh-fullscreen-active', Boolean(event.data.active));
+    }
   });
 
   document.getElementById('sidebar-backdrop').addEventListener('click', () => {

@@ -230,7 +230,43 @@ a:hover {
 }
 
 #sidebar-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+#sidebar-toggle:hover {
+  background: rgba(241, 193, 3, 0.16);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* Colapsar barra lateral en escritorio para vista amplia */
+body.sidebar-collapsed #app-shell {
+  grid-template-columns: 0 1fr;
+}
+body.sidebar-collapsed .app-sidebar {
   display: none;
+}
+
+/* Modo pantalla completa automático al comparar Foto vs Planilla en RRHH */
+body.rrhh-fullscreen-active .app-header,
+body.rrhh-fullscreen-active .app-sidebar,
+body.rrhh-fullscreen-active #screen-rrhh-view .produccion-toolbar {
+  display: none !important;
+}
+body.rrhh-fullscreen-active #app-shell {
+  grid-template-columns: 1fr !important;
+  grid-template-rows: 1fr !important;
+  grid-template-areas: "content" !important;
+}
+body.rrhh-fullscreen-active #screen-rrhh-view {
+  height: 100dvh !important;
 }
 
 .header-right {
