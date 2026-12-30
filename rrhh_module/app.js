@@ -903,6 +903,28 @@ async function saveLiquidacion(downloadPdfAfter = false) {
   }
 }
 
+// --- ASYNC JOB POLLER (prevents HTTP 504 timeouts behind Nginx) ---
+async function pollScanJob(jobId, loadingEl, baseMsg) {
+  const startTime = Date.now();
+  const maxWaitMs = 180000; // 3 minutes max
+  while (Date.now() - startTime < maxWaitMs) {
+    const elapsed = Math.round((Date.now() - startTime) / 1000);
+    if (loadingEl) {
+      const span = loadingEl.querySelector('span');
+      if (span) span.textContent = `${baseMsg} (${elapsed}s)...`;
+    }
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    const statusData = await apiFetch(`/api/rrhh/scan-job/${encodeURIComponent(jobId)}`);
+    if (statusData.status === 'done') {
+      return statusData.result;
+    }
+    if (statusData.status === 'error') {
+      throw new Error(statusData.error || 'Error al procesar con Gemini IA');
+    }
+  }
+  throw new Error('La lectura tardó demasiado tiempo. Intentá nuevamente o cargá los datos manualmente.');
+}
+
 // --- AI PHOTO SCANNER ---
 async function handlePlanillaPhotoUpload(file) {
   if (!file) return;
@@ -916,10 +938,13 @@ async function handlePlanillaPhotoUpload(file) {
   formData.append('mes', document.getElementById('liq-mes').value);
 
   try {
-    const res = await apiFetch('/api/rrhh/scan-planilla', {
+    let res = await apiFetch('/api/rrhh/scan-planilla', {
       method: 'POST',
       body: formData,
     });
+    if (res && res.async && res.job_id) {
+      res = await pollScanJob(res.job_id, loading, 'Leyendo planilla manuscrita con Gemini IA');
+    }
 
     const currentMes = document.getElementById('liq-mes').value;
     const currentEmpId = Number(document.getElementById('liq-empleado').value);
@@ -1461,10 +1486,13 @@ async function handleAdelantoComprobanteUpload(file) {
   formData.append('file', file);
 
   try {
-    const res = await apiFetch('/api/rrhh/adelantos/scan-comprobante', {
+    let res = await apiFetch('/api/rrhh/adelantos/scan-comprobante', {
       method: 'POST',
       body: formData,
     });
+    if (res && res.async && res.job_id) {
+      res = await pollScanJob(res.job_id, loading, 'Leyendo comprobante con Gemini IA');
+    }
 
     if (res.empleado_id_sugerido) {
       document.getElementById('ad-empleado').value = String(res.empleado_id_sugerido);

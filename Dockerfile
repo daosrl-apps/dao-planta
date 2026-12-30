@@ -13,4 +13,4 @@ RUN mkdir -p /app/uploads && chmod -R 777 /app/uploads
 
 EXPOSE 8080
 
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--threads", "4", "server:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "1", "--threads", "8", "--timeout", "120", "server:app"]

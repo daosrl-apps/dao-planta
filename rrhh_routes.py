@@ -1,6 +1,9 @@
 import os
 import io
+import json
+import time
 import uuid
+import threading
 from functools import wraps
 from datetime import datetime
 from flask import Blueprint, request, jsonify, send_from_directory, send_file, session
@@ -104,6 +107,43 @@ def create_rrhh_blueprint(load_root_data, save_root_data, upload_folder, module_
                 return jsonify({"error": "Acceso restringido exclusivamente a Administrador / Luciano."}), 403
             return fn(*args, **kwargs)
         return wrapper
+
+    # --- ASYNC SCAN JOB HELPERS (prevents Nginx/Gunicorn 504 timeouts on AI calls) ---
+    def _job_path(job_id):
+        safe_id = "".join(ch for ch in str(job_id) if ch.isalnum())
+        return os.path.join(upload_folder, f".job_{safe_id}.json")
+
+    def _write_job(job_id, payload):
+        os.makedirs(upload_folder, exist_ok=True)
+        path = _job_path(job_id)
+        tmp = f"{path}.{uuid.uuid4().hex}.tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False)
+        os.replace(tmp, path)
+
+    def _cleanup_old_jobs():
+        try:
+            now = time.time()
+            for fname in os.listdir(upload_folder):
+                if fname.startswith(".job_") and fname.endswith(".json"):
+                    fpath = os.path.join(upload_folder, fname)
+                    if now - os.path.getmtime(fpath) > 3600:
+                        os.remove(fpath)
+        except Exception:
+            pass
+
+    @bp.route("/api/rrhh/scan-job/<job_id>", methods=["GET"])
+    @rrhh_only
+    def api_scan_job_status(job_id):
+        path = _job_path(job_id)
+        if not os.path.exists(path):
+            return jsonify({"error": "Trabajo de lectura no encontrado o expirado"}), 404
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                job_data = json.load(f)
+            return jsonify(job_data)
+        except Exception as e:
+            return jsonify({"status": "processing", "detail": str(e)}), 200
 
     # --- MODULE STATIC FILES (PROTECTED) ---
     @bp.route("/rrhh-module/")
@@ -449,25 +489,42 @@ def create_rrhh_blueprint(load_root_data, save_root_data, upload_folder, module_
         filepath = os.path.join(upload_folder, filename)
         file.save(filepath)
 
-        try:
-            result = scan_comprobante_adelanto_with_gemini(
-                filepath,
-                mime_type=mime_map[ext],
-                api_key=api_key,
-                empleados_lista=rrhh["empleados"],
-                preferred_model=rrhh["config"].get("gemini_model", "auto"),
-            )
-            return jsonify({
-                "success": True,
-                "comprobante_url": f"/uploads/{filename}",
-                "comprobante_nombre": file.filename,
-                **result,
-            })
-        except Exception as e:
-            return jsonify({
-                "error": f"No se pudo leer el comprobante con Gemini: {str(e)}",
-                "comprobante_url": f"/uploads/{filename}",
-            }), 500
+        empleados_copy = [dict(e) for e in rrhh["empleados"]]
+        preferred_model = rrhh["config"].get("gemini_model", "auto")
+        orig_filename = file.filename
+        mime_type = mime_map[ext]
+
+        job_id = uuid.uuid4().hex
+        _cleanup_old_jobs()
+        _write_job(job_id, {"status": "processing", "comprobante_url": f"/uploads/{filename}"})
+
+        def _worker():
+            try:
+                result = scan_comprobante_adelanto_with_gemini(
+                    filepath,
+                    mime_type=mime_type,
+                    api_key=api_key,
+                    empleados_lista=empleados_copy,
+                    preferred_model=preferred_model,
+                )
+                _write_job(job_id, {
+                    "status": "done",
+                    "result": {
+                        "success": True,
+                        "comprobante_url": f"/uploads/{filename}",
+                        "comprobante_nombre": orig_filename,
+                        **result,
+                    },
+                })
+            except Exception as e:
+                _write_job(job_id, {
+                    "status": "error",
+                    "error": f"No se pudo leer el comprobante con Gemini: {str(e)}",
+                    "comprobante_url": f"/uploads/{filename}",
+                })
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return jsonify({"success": True, "async": True, "job_id": job_id, "comprobante_url": f"/uploads/{filename}"}), 202
 
     @bp.route("/api/rrhh/adelantos/<int:ad_id>", methods=["DELETE"])
     @rrhh_only
@@ -614,34 +671,47 @@ def create_rrhh_blueprint(load_root_data, save_root_data, upload_folder, module_
 
         mes_esperado = (request.form.get("mes") or "").strip()
         preferred_model = rrhh["config"].get("gemini_model", "auto")
+        empleados_copy = [dict(e) for e in rrhh["empleados"]]
 
-        try:
-            scan_result = scan_planilla_with_gemini(
-                filepath,
-                api_key=api_key,
-                mes_esperado=mes_esperado,
-                preferred_model=preferred_model,
-            )
-            emp_det = (scan_result.get("empleado_detectado") or "").strip().lower()
-            matched_emp_id = None
-            if emp_det:
-                for e in rrhh["empleados"]:
-                    en = e["nombre"].strip().lower()
-                    if en == emp_det or en in emp_det or emp_det in en:
-                        matched_emp_id = e["id"]
-                        break
+        job_id = uuid.uuid4().hex
+        _cleanup_old_jobs()
+        _write_job(job_id, {"status": "processing", "foto_url": f"/uploads/{filename}"})
 
-            return jsonify({
-                "success": True,
-                "foto_url": f"/uploads/{filename}",
-                "matched_empleado_id": matched_emp_id,
-                **scan_result,
-            })
-        except Exception as e:
-            return jsonify({
-                "error": f"No se pudo leer la planilla con Gemini: {str(e)}",
-                "foto_url": f"/uploads/{filename}",
-            }), 500
+        def _worker():
+            try:
+                scan_result = scan_planilla_with_gemini(
+                    filepath,
+                    api_key=api_key,
+                    mes_esperado=mes_esperado,
+                    preferred_model=preferred_model,
+                )
+                emp_det = (scan_result.get("empleado_detectado") or "").strip().lower()
+                matched_emp_id = None
+                if emp_det:
+                    for e in empleados_copy:
+                        en = e["nombre"].strip().lower()
+                        if en == emp_det or en in emp_det or emp_det in en:
+                            matched_emp_id = e["id"]
+                            break
+
+                _write_job(job_id, {
+                    "status": "done",
+                    "result": {
+                        "success": True,
+                        "foto_url": f"/uploads/{filename}",
+                        "matched_empleado_id": matched_emp_id,
+                        **scan_result,
+                    },
+                })
+            except Exception as e:
+                _write_job(job_id, {
+                    "status": "error",
+                    "error": f"No se pudo leer la planilla con Gemini: {str(e)}",
+                    "foto_url": f"/uploads/{filename}",
+                })
+
+        threading.Thread(target=_worker, daemon=True).start()
+        return jsonify({"success": True, "async": True, "job_id": job_id, "foto_url": f"/uploads/{filename}"}), 202
 
     @bp.route("/api/rrhh/recalc-dias", methods=["POST"])
     @rrhh_only

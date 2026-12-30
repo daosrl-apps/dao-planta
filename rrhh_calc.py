@@ -375,12 +375,12 @@ def summarize_planilla_dias(dias):
 
 DEFAULT_GEMINI_MODELS = [
     "gemini-3-flash-preview",
+    "gemini-3.5-flash-lite",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash",
     "gemini-3.8-flash",
     "gemini-3.7-flash",
     "gemini-3.6-flash",
-    "gemini-3.5-flash",
-    "gemini-3.5-flash-lite",
-    "gemini-flash-lite-latest",
     "gemini-3.1-flash-lite",
     "gemini-flash-latest",
 ]
@@ -617,6 +617,10 @@ def scan_planilla_with_gemini(image_path, api_key, mes_esperado="", preferred_mo
     img = ImageOps.exif_transpose(Image.open(image_path))
     img = _auto_orient_planilla_image(genai, img, image_path)
 
+    # Downscale the copy sent to Gemini to max 1600px (keeps handwriting sharp, cuts upload/inference time 3x)
+    ai_img = img.copy()
+    ai_img.thumbnail((1600, 1600), Image.Resampling.LANCZOS)
+
     mes_hint = f"El mes esperado que seleccionó el usuario es: {mes_esperado}." if mes_esperado else ""
 
     prompt = f"""
@@ -682,7 +686,7 @@ Responde ÚNICAMENTE con un objeto JSON válido (sin texto adicional ni bloques 
 """
 
     resp_text, used_model = _generate_with_gemini_fallback(
-        genai, [img, prompt], preferred_model=preferred_model, timeout=50
+        genai, [ai_img, prompt], preferred_model=preferred_model, timeout=30
     )
 
     resp_text = re.sub(r"^```json\s*", "", resp_text, flags=re.IGNORECASE)
